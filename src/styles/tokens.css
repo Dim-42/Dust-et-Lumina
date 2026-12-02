@@ -1,27 +1,33 @@
 :root {
-  /* ---------- Surfaces (dark layers, base to raised) ---------- */
-  --surface-0: #0c0d0f; /* page background */
-  --surface-1: #121418; /* cards, feature panels */
-  --surface-2: #191c21; /* popovers, previews, raised panels */
-  --surface-3: #22262c; /* active toggles, hover fills */
+  /* ---------- Surfaces (cold neutral grey, faint blue tint) ---------- */
+  --surface-0: #0e0f11; /* page background */
+  --surface-1: #16181b; /* panels, popovers, previews: one raised layer only */
+  --fill-hover: rgba(201, 204, 208, 0.06);  /* hover fills on any surface */
+  --fill-active: rgba(201, 204, 208, 0.12); /* active toggles, selected rows */
 
-  /* ---------- Text ---------- */
-  --text: #c4ccd2;        /* body text */
-  --text-strong: #e6eaed; /* titles, names, emphasis */
-  --text-muted: #8a8f9c;  /* labels, metadata, subtitles */
-  --text-faint: #535361;  /* separators and decoration only, never text */
+  /* ---------- Text (contrast on surface-0 / surface-1) ---------- */
+  --text: #c9ccd0;        /* body text: 11.9 / 11.0 */
+  --text-strong: #eceef0; /* titles, names, emphasis: 16.5 / 15.3 */
+  --text-muted: #8c9096;  /* labels, metadata, subtitles: 6.0 / 5.5 */
+  --text-faint: #4e5157;  /* separators and decoration only, never text: 2.4 */
 
-  /* ---------- Signals ---------- */
-  --signal: #00f2ff;                     /* active state, focus, system highlights */
+  /* ---------- Signal: the only colour, used sparingly ---------- */
+  --signal: #00f2ff;                     /* active state, focus, current position: 13.8 */
   --signal-dim: rgba(0, 242, 255, 0.10); /* signal-tinted fills */
-  --link: #6fd0d8;                       /* ordinary links */
-  --danger: #eb1342;                     /* lines, borders, fills */
-  --danger-text: #ff5c74;                /* small crimson text */
+
+  /* ---------- Links: neutral, marked by an underline, not by colour ---------- */
+  --link: var(--text-strong);
+  --link-underline: var(--line-strong);
+  --link-underline-hover: var(--signal);
+
+  /* ---------- Danger: rare, only for warnings and classified marks ---------- */
+  --danger: #eb1342;                     /* lines, borders, fills: 4.3 */
+  --danger-text: #ff5c74;                /* small crimson text: 6.4 / 6.0 */
   --danger-dim: rgba(235, 19, 66, 0.14); /* danger-tinted fills */
 
   /* ---------- Lines ---------- */
-  --line: rgba(196, 204, 210, 0.10);        /* hairline structure */
-  --line-strong: rgba(196, 204, 210, 0.24); /* emphasis, bracket corners */
+  --line: rgba(201, 204, 208, 0.10);        /* hairline structure, grids */
+  --line-strong: rgba(201, 204, 208, 0.24); /* emphasis, bracket corners, crosshairs */
 
   /* ---------- Font roles ---------- */
   --font-reading: 'Noto Serif SC Variable', 'Source Han Serif SC', serif;
