@@ -1,0 +1,65 @@
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+
+/* ---------- Page ---------- */
+html {
+  color-scheme: dark;              /* dark scrollbars and form controls */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;                   /* lets the footer sit at the bottom on short pages */
+  flex-direction: column;
+  background: var(--surface-0);
+  color: var(--text);
+  font-family: var(--font-reading);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1; }
+
+@media (max-width: 700px) {
+  body { font-size: 1.0625rem; }   /* 17px on phones */
+}
+
+/* ---------- Links: neutral text, marked by an underline ---------- */
+a {
+  color: var(--link);
+  text-decoration: none;
+  border-bottom: 1px solid var(--link-underline);
+  transition: border-color 150ms ease;
+}
+a:hover { border-bottom-color: var(--link-underline-hover); }
+
+/* ---------- Focus and selection ---------- */
+:focus-visible { outline: 1px solid var(--signal); outline-offset: 3px; }
+::selection { background: var(--signal-dim); color: var(--text-strong); }
+
+/* ---------- Archive label motif ---------- */
+.label {
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.label .sep { color: var(--text-faint); margin: 0 0.6em; }
+
+/* ---------- Accessibility helpers ---------- */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

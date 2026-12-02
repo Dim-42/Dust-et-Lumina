@@ -1,42 +1,27 @@
 ---
-// Build-time code: runs when the site is built, never in the reader's browser.
+import BaseLayout from '../layouts/BaseLayout.astro';
 const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
-import '@fontsource-variable/noto-serif-sc';
-import '@fontsource-variable/cinzel';
-import '@fontsource-variable/jetbrains-mono';
-import '../styles/tokens.css';
 ---
 
-<html lang="zh">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dust et Lumina</title>
-  </head>
-  <body>
-    <main>
-      <p class="sys">TURRIS GRISEA // ARCHIVE NODE</p>
-      <h1>尘与辉光</h1>
-      <p>ARCHIVE UNDER RECONSTRUCTION<br />档案库重建中</p>
-      <a href={legacyUrl}>ACCESS LEGACY ARCHIVE &gt;</a>
-    </main>
+<BaseLayout description="尘与辉光档案库重建中。Dust et Lumina archive under reconstruction.">
+  <section class="placeholder">
+    <p class="label">TURRIS GRISEA<span class="sep">//</span>ARCHIVE NODE</p>
+    <h1>尘与辉光</h1>
+    <p>ARCHIVE UNDER RECONSTRUCTION<br />档案库重建中</p>
+    <a href={legacyUrl}>ACCESS LEGACY ARCHIVE &gt;</a>
+  </section>
+</BaseLayout>
 
-    <!-- Styles inside a component are scoped to this file's markup only. -->
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: var(--surface-0);
-        color: var(--text);
-        font-family: var(--font-ui);
-        text-align: center;
-      }
-      .sys { color: var(--text-faint); letter-spacing: 0.2em; font-size: var(--fs-label); }
-      h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h1); }
-      a { color: var(--link); text-decoration: none; letter-spacing: 0.1em; border-bottom: 1px solid var(--link-underline); }
-      a:hover { border-bottom-color: var(--link-underline-hover); }
-    </style>
-  </body>
-</html>
+<style>
+  /* Scoped: body is in the layout now, so centre the section instead. */
+  .placeholder {
+    min-height: 100vh;
+    display: grid;
+    place-content: center;
+    gap: var(--s-5);
+    text-align: center;
+    font-family: var(--font-ui);
+  }
+  h1 { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h1); color: var(--text-strong); }
+  a { justify-self: center; letter-spacing: 0.1em; }
+</style>

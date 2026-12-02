@@ -1,0 +1,49 @@
+---
+import '@fontsource-variable/noto-serif-sc';
+import '@fontsource-variable/cinzel';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { url } from '../utils/url';
+
+interface Props {
+  title?: string;        // page title; leave out on the homepage
+  description?: string;  // one sentence for search engines and link previews
+  lang?: 'zh' | 'en';    // will come from the language switch later
+}
+
+const {
+  title,
+  description = '尘与辉光 Dust et Lumina',
+  lang = 'zh',
+} = Astro.props;
+
+const siteName = lang === 'zh' ? '尘与辉光' : 'Dust et Lumina';
+const fullTitle = title ? `${title} · ${siteName}` : siteName;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-Hans' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <meta name="theme-color" content="#0e0f11" />
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body>
+
+    {/* Next step: <SiteHeader /> goes here */}
+
+    <main id="main">
+      <slot />
+    </main>
+
+    {/* Next step: <SiteFooter /> goes here */}
+  </body>
+</html>
