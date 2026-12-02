@@ -1,32 +1,28 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
+// The bare root (/Dust-et-Lumina/) has no content of its own.
+// It sends readers to /en/ if their browser prefers English, otherwise to /zh/.
+import { url } from '../utils/url';
+const zh = url('zh/');
+const en = url('en/');
 ---
 
-<BaseLayout description="档案库重建中。Archive under reconstruction.">
-  <section class="placeholder">
-    <p class="label">TURRIS GRISEA<span class="sep">//</span>LOGIX ARCHIVE</p>
-    <div class="title-block">
-        <h1>尘·与·辉·光</h1>
-        <p class="title-caps">Dust·et·Lumina</p>
-    </div>
-    <p class="note">ARCHIVE UNDER RECONSTRUCTION<br />档案库重建中</p>
-    <a href={legacyUrl}>ACCESS LEGACY ARCHIVE &gt;</a>
-  </section>
-</BaseLayout>
-
-<style>
-    .placeholder {
-        min-height: 100vh;
-        display: grid;
-        place-content: center;
-        gap: var(--s-5);
-        text-align: center;
-        font-family: var(--font-ui);
-    }
-    .title-block {
-        gap: var(--s-2);
-    }
-    h1 { font-size: var(--fs-h1); }
-    a { justify-self: center; letter-spacing: 0.1em; }
-</style>
+<!doctype html>
+<html lang="zh-Hans">
+    <head>
+        <meta charset="utf-8" />
+        <title>尘与辉光 Dust et Lumina</title>
+        <meta name="robots" content="noindex" />
+        <link rel="canonical" href={new URL(zh, Astro.site)} />
+        <!-- Runs immediately: pick the language from the browser settings -->
+        <script is:inline define:vars={{ zh, en }}>
+            // First of the reader's preferred languages that we publish; default Chinese.
+            const prefs = navigator.languages || [navigator.language];
+            const match = prefs.map((l) => l.toLowerCase().slice(0, 2)).find((l) => l === 'zh' || l === 'en');
+            location.replace(match === 'en' ? en : zh);
+        </script>
+        <!-- Fallback when scripts are off: go to Chinese -->
+        <meta http-equiv="refresh" content={`0;url=${zh}`} />
+        <style>html { background: #0e0f11; }</style>
+    </head>
+    <body></body>
+</html>

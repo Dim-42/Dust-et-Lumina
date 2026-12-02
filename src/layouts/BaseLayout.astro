@@ -16,45 +16,52 @@ import '@fontsource-variable/orbitron';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { url } from '../utils/url';
+import { htmlLang, langs, type Lang } from '../i18n/config';
+import { translatePath } from '../i18n/path';
+import { useTranslations } from '../i18n/ui';
 
 interface Props {
-  title?: string;        // page title; leave out on the homepage
-  description?: string;  // one sentence for search engines and link previews
-  lang?: 'zh' | 'en';    // will come from the language switch later
+    title?: string;        // page title; leave out on the homepage
+    description?: string;  // one sentence for search engines and link previews
+    lang: Lang;            // the page's language, from the [lang] route
 }
 
 const {
-  title,
-  description = '尘与辉光 Dust et Lumina',
-  lang = 'zh',
+    title,
+    description,
+    lang,
 } = Astro.props;
 
-const siteName = lang === 'zh' ? '尘与辉光' : 'Dust et Lumina';
+const t = useTranslations(lang);
+const siteName = t('site.name');
 const fullTitle = title ? `${title} · ${siteName}` : siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang={lang === 'zh' ? 'zh-Hans' : 'en'}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
-    <meta name="theme-color" content="#0e0f11" />
-    <meta name="generator" content={Astro.generator} />
-    <slot name="head" />
-  </head>
-  <body>
+<html lang={htmlLang[lang]}>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{fullTitle}</title>
+        <meta name="description" content={description ?? t('site.description')} />
+        <link rel="canonical" href={canonical} />
+        <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+        <meta name="theme-color" content="#0e0f11" />
+        <meta name="generator" content={Astro.generator} />
+        {langs.map((l) => (
+            <link rel="alternate" hreflang={htmlLang[l]} href={new URL(translatePath(Astro.url.pathname, l), Astro.site)} />
+        ))}
+        <slot name="head" />
+    </head>
+    <body>
 
-    {/* Next step: <SiteHeader /> goes here */}
+        {/* Next step: <SiteHeader /> goes here */}
 
-    <main id="main">
-      <slot />
-    </main>
+        <main id="main">
+            <slot />
+        </main>
 
-    {/* Next step: <SiteFooter /> goes here */}
-  </body>
+        {/* Next step: <SiteFooter /> goes here */}
+    </body>
 </html>
