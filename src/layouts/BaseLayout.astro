@@ -1,7 +1,18 @@
 ---
-import '@fontsource-variable/noto-serif-sc';
+// Fonts: each import only registers @font-face rules; files download on use.
+// Serif
 import '@fontsource-variable/cinzel';
+import '@fontsource-variable/cormorant-garamond';
+import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+import '@fontsource-variable/noto-serif-sc';   // fallback for STZhongsong
+// Sans
+import '@fontsource-variable/geist';
+import '@fontsource-variable/noto-sans-sc';
+// Mono
 import '@fontsource-variable/jetbrains-mono';
+// Accent
+import '@fontsource-variable/orbitron';
+
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { url } from '../utils/url';

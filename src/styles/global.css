@@ -5,23 +5,33 @@ img, svg, video, canvas { display: block; max-width: 100%; }
 
 /* ---------- Page ---------- */
 html {
-  color-scheme: dark;              /* dark scrollbars and form controls */
-  -webkit-text-size-adjust: 100%;
+    color-scheme: dark;              /* dark scrollbars and form controls */
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;                   /* lets the footer sit at the bottom on short pages */
-  flex-direction: column;
-  background: var(--surface-0);
-  color: var(--text);
-  font-family: var(--font-reading);
-  font-size: var(--fs-body);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;                   /* lets the footer sit at the bottom on short pages */
+    flex-direction: column;
+    background: var(--surface-0);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    letter-spacing: var(--ls-body);
+    -webkit-font-smoothing: antialiased;
 }
+
 main { flex: 1; }
+
+/* ---------- Headings ---------- */
+h1, h2, h3, h4 { letter-spacing: var(--ls-heading); color: var(--text-strong); }
+h1, h2 {
+  font-family: var(--font-display);  /* serif for titles */
+  font-weight: 500;                  /* Cormorant is thin at 400 on dark backgrounds */
+}
+h3, h4 { font-weight: 600; }         /* stay in the sans: they label sections inside text */
 
 @media (max-width: 700px) {
   body { font-size: 1.0625rem; }   /* 17px on phones */
@@ -29,10 +39,10 @@ main { flex: 1; }
 
 /* ---------- Links: neutral text, marked by an underline ---------- */
 a {
-  color: var(--link);
-  text-decoration: none;
-  border-bottom: 1px solid var(--link-underline);
-  transition: border-color 150ms ease;
+    color: var(--link);
+    text-decoration: none;
+    border-bottom: 1px solid var(--link-underline);
+    transition: border-color 150ms ease;
 }
 a:hover { border-bottom-color: var(--link-underline-hover); }
 
@@ -40,26 +50,58 @@ a:hover { border-bottom-color: var(--link-underline-hover); }
 :focus-visible { outline: 1px solid var(--signal); outline-offset: 3px; }
 ::selection { background: var(--signal-dim); color: var(--text-strong); }
 
-/* ---------- Archive label motif ---------- */
+/* ---------- Type utilities ---------- */
+
+/* Archive label: tiny all-caps tag, e.g. CHANGE LOG // FILE FB1AF2C */
 .label {
-  font-family: var(--font-ui);
-  font-size: var(--fs-label);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
 }
 .label .sep { color: var(--text-faint); margin: 0 0.6em; }
 
+/* Note: short secondary text, e.g. status lines, captions, hints */
+.note {
+    font-family: var(--font-ui);
+    font-size: var(--fs-small);
+    line-height: 1.7;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+/* Caps title: Cinzel, wide spacing, e.g. DUST ET LUMINA */
+.title-caps {
+    font-family: var(--font-display-caps);
+    letter-spacing: var(--ls-caps);
+    text-transform: uppercase;
+}
+
+/* Accent: decorative numbers and codes (Orbitron), e.g. P-020 */
+.accent {
+    font-family: var(--font-accent);
+    font-weight: 400;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+}
+/* Flattened accent, closer to Nebula's proportions */
+.accent-flat {
+    display: inline-block;          /* transform needs a block or inline-block box */
+    transform: scaleY(0.75);        /* 75% height; do not go below about 0.65 */
+    transform-origin: left bottom;  /* stay on the baseline */
+}
+
 /* ---------- Accessibility helpers ---------- */
 .visually-hidden {
-  position: absolute; width: 1px; height: 1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
