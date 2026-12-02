@@ -5,12 +5,13 @@ const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
 
 <BaseLayout description="档案库重建中。Archive under reconstruction.">
   <section class="placeholder">
-    <p class="label">TURRIS GRISEA<span class="sep">//</span>ARCHIVE NODE</p>
-    <h1>尘与辉光</h1>
-    <p class="title-caps">Dust et Lumina</p>
+    <p class="label">TURRIS GRISEA<span class="sep">//</span>LOGIX ARCHIVE</p>
+    <div class="title-block">
+        <h1>尘·与·辉·光</h1>
+        <p class="title-caps">Dust·et·Lumina</p>
+    </div>
     <p class="note">ARCHIVE UNDER RECONSTRUCTION<br />档案库重建中</p>
     <a href={legacyUrl}>ACCESS LEGACY ARCHIVE &gt;</a>
-    
   </section>
 </BaseLayout>
 
@@ -22,6 +23,9 @@ const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
         gap: var(--s-5);
         text-align: center;
         font-family: var(--font-ui);
+    }
+    .title-block {
+        gap: var(--s-2);
     }
     h1 { font-size: var(--fs-h1); }
     a { justify-self: center; letter-spacing: 0.1em; }
