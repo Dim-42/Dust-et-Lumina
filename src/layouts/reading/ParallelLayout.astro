@@ -1,0 +1,181 @@
+---
+// Parallel reading layout: the two language versions side by side,
+// paired block by block. On narrow screens each pair stacks, with the
+// other language set smaller under the page's language.
+import BaseLayout from '../BaseLayout.astro';
+import '../../styles/prose.css';
+import { htmlLang, languages, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import type { BlockPair } from '../../utils/parallel';
+import type { PagerLink } from '../../utils/records';
+import RecordPager from '../../components/RecordPager.astro';
+
+interface Props {
+    lang: Lang;             // page language: left column
+    other: Lang;            // the other language: right column
+    title: string;          // title in the page language
+    otherTitle: string;     // title in the other language
+    no?: string;
+    date: string;
+    pairs: BlockPair[];
+    singleHref: string;     // back to the single-language reading page
+    prev?: PagerLink;
+    next?: PagerLink;
+}
+
+const { lang, other, title, otherTitle, no, date, pairs, singleHref, prev, next } = Astro.props;
+const t = useTranslations(lang);
+const primaryLang = htmlLang[lang];
+const secondaryLang = htmlLang[other];
+---
+
+<BaseLayout lang={lang} title={`${title} · ${t('record.parallel')}`} current="records">
+    <article class="parallel">
+        <header class="parallel-head">
+            <p class="label">
+                RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
+                <span class="sep">//</span><span class="accent accent-flat">{date}</span>
+                <span class="sep">//</span>PARALLEL
+            </p>
+            <div class="row titles">
+                <div class="cell primary">
+                    <p class="label tag">{languages[lang]}</p>
+                    <h1 lang={primaryLang}>{title}</h1>
+                </div>
+                <div class="cell secondary">
+                    <p class="label tag">{languages[other]}</p>
+                    <p class="other-title" lang={secondaryLang}>{otherTitle}</p>
+                </div>
+            </div>
+            <a class="mode label" href={singleHref}>&lt; {t('record.single')}</a>
+        </header>
+
+        <div class="pairs">
+            {pairs.map((pair) => (
+                <div class="row pair">
+                    <div class="cell primary prose" lang={primaryLang} set:html={pair.primary} />
+                    <div class="cell secondary prose" lang={secondaryLang} set:html={pair.secondary} />
+                </div>
+            ))}
+        </div>
+
+        <RecordPager lang={lang} prev={prev} next={next} />
+    </article>
+</BaseLayout>
+
+<style>
+    .parallel {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+
+    /* ---------- Two-column rows: titles and every block pair ---------- */
+    .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .cell.primary {
+        padding-right: var(--s-6);
+    }
+    .cell.secondary {
+        padding-left: var(--s-6);
+        border-left: 1px solid var(--line);   /* rows touch, so this reads as one centre rule */
+    }
+
+    /* ---------- Header ---------- */
+    .parallel-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-4);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-6);
+        border-bottom: 1px solid var(--line);
+    }
+    .parallel-head::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    .titles .cell {
+        display: grid;
+        align-content: start;
+        gap: var(--s-2);
+    }
+    .tag {
+        color: var(--text-faint);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .other-title {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h2) * var(--script-adjust, 1));
+        font-weight: 500;
+        font-variant-numeric: lining-nums;
+        line-height: 1.3;
+        letter-spacing: var(--ls-heading);
+        color: var(--text-muted);
+    }
+    .mode {
+        justify-self: start;
+        border-bottom: 0;
+    }
+    .mode:hover {
+        color: var(--signal);
+    }
+
+    /* ---------- Block pairs ---------- */
+    .pair .cell {
+        padding-top: 0.6em;
+        padding-bottom: 0.6em;      /* 0.6 + 0.6 = the 1.2em paragraph gap of .prose */
+    }
+    .pair:has(h2, h3) .cell {
+        padding-top: 2em;           /* extra room above section headings */
+    }
+    .cell > :global(:is(h2, h3)) {
+        margin-top: 0;              /* prose.css adds heading space as margin; the padding above replaces it */
+    }
+    .pair {
+        transition: background-color 150ms ease;
+    }
+    .pair:hover {
+        background: var(--fill-hover);   /* shows which two blocks belong together */
+    }
+
+
+    /* ---------- Narrow screens: stack each pair ---------- */
+    @media (max-width: 860px) {
+        .parallel {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+        .row {
+            grid-template-columns: 1fr;
+        }
+        .cell.primary {
+            padding-right: 0;
+        }
+        .cell.secondary {
+            margin-top: var(--s-2);
+            padding-left: var(--s-4);
+            border-left-color: var(--line-strong);
+            font-size: 0.875em;
+            color: var(--text-muted);
+        }
+        .pair .cell.secondary {
+            padding-top: 0;
+        }
+        .pair:hover {
+            background: none;       /* no hover on touch screens */
+        }
+        .pair:has(hr) .cell.secondary {
+            display: none;          /* one scene break is enough when stacked */
+        }
+    }
+</style>

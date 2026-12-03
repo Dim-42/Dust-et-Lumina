@@ -2,21 +2,21 @@
 title: "样例记录 01"
 no: "R-001"
 date: 2026-01-15
-summary: "占位摘要：Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+summary: "占位摘要：一段用于检查排版效果的中文示例文字，内容没有实际含义。"
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+这是一段用于检查排版效果的中文占位文字。它没有任何实际含义，只是为了让页面上出现足够长的中文段落，以便观察字体、字号、行距与段落间距在真实阅读中的表现。正式内容完成后，这些文字会被全部替换。
 
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui *officia deserunt* mollit anim id est laborum.
+第二段继续填充内容，用来观察段落之间的距离是否舒适，以及两端对齐时每一行的末尾是否整齐。段落中间特意加入了一处*着重标记*，用来检查中文强调的显示方式：中文没有真正的斜体，所以这里应该显示为字下的着重号。
 
-## Sed ut perspiciatis
+## 第一节：示例小标题
 
-Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.
+小标题之后的第一段，用来观察标题与正文之间的距离。标题上方的空白应当明显大于下方，这样标题在视觉上属于它后面的内容，而不是前面的内容。
 
-> Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.
+> 这是一段引用文字。引用通常用于摘录档案中的原始记录或人物的话语，颜色比正文更淡，左侧有一条细线作为标记。
 
-Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.
+引用之后再接一段普通正文，用来检查引用前后的间距是否与普通段落一致。如果段落之间的节奏均匀，读者在长时间阅读时就不容易感到疲劳。
 
 ---
 
-Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.
+分隔线之后的最后一段。分隔线用于标记场景的转换，例如时间的跳跃或视角的切换。这一段结束后，页面底部应当出现上一篇与下一篇的导航。

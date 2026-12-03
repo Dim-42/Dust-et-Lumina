@@ -1,0 +1,48 @@
+---
+// Parallel reading page: /zh/records/<slug>/parallel/, /en/records/<slug>/parallel/.
+// Only built for stories that exist in both languages. The page's language
+// is the left column, the other language the right.
+import { langs, type Lang } from '../../../../i18n/config';
+import { url } from '../../../../utils/url';
+import { getStories, formatDate, isComplete, pagerLink, type Story } from '../../../../utils/records';
+import { splitBlocks, pairBlocks } from '../../../../utils/parallel';
+import ParallelLayout from '../../../../layouts/reading/ParallelLayout.astro';
+
+export async function getStaticPaths() {
+    // Neighbours come from the full list, so previous / next follow the same
+    // order as the normal reading pages, even across untranslated stories.
+    const stories = await getStories();
+    return langs.flatMap((lang) =>
+        stories.flatMap((story, i) =>
+            isComplete(story)
+                ? [{ params: { lang, slug: story.slug }, props: { story, prev: stories[i - 1], next: stories[i + 1] } }]
+                : []
+        )
+    );
+}
+
+const lang = Astro.params.lang as Lang;
+const other = langs.find((l) => l !== lang)!;
+const { story, prev, next } = Astro.props as { story: Story; prev?: Story; next?: Story };
+const primary = story.entries[lang]!;
+const secondary = story.entries[other]!;
+
+const pairs = pairBlocks(
+    await splitBlocks(primary.rendered?.html ?? ''),
+    await splitBlocks(secondary.rendered?.html ?? ''),
+    `${story.slug} (${lang} / ${other})`,
+);
+---
+
+<ParallelLayout
+    lang={lang}
+    other={other}
+    title={primary.data.title}
+    otherTitle={secondary.data.title}
+    no={primary.data.no}
+    date={formatDate(primary.data.date)}
+    pairs={pairs}
+    singleHref={url(`${lang}/records/${story.slug}/`)}
+    prev={pagerLink(prev, lang, 'parallel')}
+    next={pagerLink(next, lang, 'parallel')}
+/>

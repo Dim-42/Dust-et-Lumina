@@ -1,0 +1,85 @@
+---
+// Previous / index / next navigation at the end of a record.
+// Shared by every reading layout, so its look is defined in one place.
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+import type { PagerLink } from '../utils/records';
+import { url } from '../utils/url';
+
+interface Props {
+    lang: Lang;
+    prev?: PagerLink;
+    next?: PagerLink;
+}
+
+const { lang, prev, next } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<nav class="pager" aria-label={t('record.pager')}>
+    {prev ? (
+        <a class="prev" href={prev.href} rel="prev">
+            <span class="label">{t('record.prev')}</span>
+            <span class="pager-title" lang={prev.lang}>{prev.title}</span>
+            {prev.single && <span class="label tag">{t('record.single')}</span>}
+        </a>
+    ) : <span />}
+    <a class="index label" href={url(`${lang}/records/`)}>{t('record.index')}</a>
+    {next ? (
+        <a class="next" href={next.href} rel="next">
+            <span class="label">{t('record.next')}</span>
+            <span class="pager-title" lang={next.lang}>{next.title}</span>
+            {next.single && <span class="label tag">{t('record.single')}</span>}
+        </a>
+    ) : <span />}
+</nav>
+
+<style>
+    .pager {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: start;
+        gap: var(--s-5);
+        margin-top: var(--s-9);
+        padding-top: var(--s-5);
+        border-top: 1px solid var(--line);
+    }
+    .pager a {
+        border-bottom: 0;
+    }
+    .prev,
+    .next {
+        display: grid;
+        gap: var(--s-1);
+    }
+    .next {
+        justify-items: end;
+        text-align: right;
+    }
+    .pager-title {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        color: var(--text);
+        transition: color 150ms ease;
+    }
+    .pager a:hover .pager-title,
+    .pager a.index:hover {
+        color: var(--text-strong);
+    }
+    .index {
+        padding-top: 2px;
+    }
+    .tag {
+        color: var(--text-faint);   /* marks that this link leaves the parallel view */
+    }
+
+    @media (max-width: 700px) {
+        .pager {
+            grid-template-columns: 1fr 1fr;
+        }
+        .index {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            justify-self: center;
+        }
+    }
+</style>

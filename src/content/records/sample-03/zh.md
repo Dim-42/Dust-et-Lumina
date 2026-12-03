@@ -5,8 +5,8 @@ date: 2026-03-08
 summary: "占位摘要：这一篇只有中文版本，用来测试缺译文的情况。"
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur pretium tincidunt lacus, nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.
+这一篇记录只有中文版本，没有对应的英文译文。在英文界面中打开它时，页面顶部会显示一条提示，说明译文暂缺，下面直接显示中文原文，而不是一个无法访问的页面。
 
-Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam.
+第二段。因为缺少英文版本，这一篇不会生成双语对照页面，阅读页上也不会出现对照入口。在英文的记录目录中，它会带有一个"仅中文"的小标签。
 
-Maecenas fermentum consequat mi. Donec fermentum. Pellentesque malesuada nulla a mi. Duis sapien sem, aliquet nec, commodo eget, consequat quis, neque. Aliquam faucibus, elit ut dictum aliquet, felis nisl adipiscing sapien, sed malesuada diam lacus eget erat.
+第三段。等英文译文完成后，只需要在同一个文件夹里加入 en.md，重新构建，所有相关的页面、标签和入口都会自动更新。

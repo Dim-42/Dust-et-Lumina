@@ -31,6 +31,8 @@ export const ui = {
         'record.index': '返回目录',
         'record.pager': '记录翻页',
         'record.untranslated': '本篇暂无中文译本，以下为英文原文。',
+        'record.parallel': '双语对照',
+        'record.single': '单语阅读',
 
         'footer.motto': 'Dust et Lumina',
         'footer.legacy': '旧版档案',        
@@ -63,6 +65,8 @@ export const ui = {
         'record.index': 'Back to index',
         'record.pager': 'Record navigation',
         'record.untranslated': 'This record has no English translation yet. The original Chinese text follows.',
+        'record.parallel': 'Parallel text',
+        'record.single': 'Single language',
 
         'footer.motto': 'Dust et Lumina',
         'footer.legacy': 'Legacy archive',

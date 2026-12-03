@@ -3,9 +3,9 @@
 // A story missing one language still gets a page in that language, which
 // shows the original text with a notice instead of a 404.
 import { render } from 'astro:content';
-import { htmlLang, langs, type Lang } from '../../../i18n/config';
+import { langs, type Lang } from '../../../i18n/config';
 import { url } from '../../../utils/url';
-import { getStories, pickEntry, splitId, formatDate, type Story } from '../../../utils/records';
+import { getStories, pickEntry, splitId, formatDate, isComplete, pagerLink, type Story } from '../../../utils/records';
 import ReadingLayout from '../../../layouts/reading/ReadingLayout.astro';
 
 export async function getStaticPaths() {
@@ -31,16 +31,6 @@ const entry = pickEntry(story, lang);
 const contentLang = splitId(entry.id).lang;
 const { Content } = await render(entry);
 const Layout = layouts[entry.data.layout];
-
-function pagerLink(s?: Story) {
-    if (!s) return undefined;
-    const e = pickEntry(s, lang);
-    return {
-        href: url(`${lang}/records/${s.slug}/`),
-        title: e.data.title,
-        lang: htmlLang[splitId(e.id).lang],
-    };
-}
 ---
 
 <Layout
@@ -50,8 +40,9 @@ function pagerLink(s?: Story) {
     no={entry.data.no}
     date={formatDate(entry.data.date)}
     summary={entry.data.summary}
-    prev={pagerLink(prev)}
-    next={pagerLink(next)}
+    prev={pagerLink(prev, lang)}
+    next={pagerLink(next, lang)}
+    parallelHref={isComplete(story) ? url(`${lang}/records/${story.slug}/parallel/`) : undefined}
 >
     <Content />
 </Layout>

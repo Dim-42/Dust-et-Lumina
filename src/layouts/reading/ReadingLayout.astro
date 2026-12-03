@@ -6,13 +6,8 @@ import BaseLayout from '../BaseLayout.astro';
 import '../../styles/prose.css';
 import { htmlLang, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/ui';
-import { url } from '../../utils/url';
-
-interface PagerLink {
-    href: string;
-    title: string;
-    lang: string;           // html lang of the title, which may differ from the page
-}
+import type { PagerLink } from '../../utils/records';
+import RecordPager from '../../components/RecordPager.astro';
 
 interface Props {
     lang: Lang;             // interface language, from the URL
@@ -23,9 +18,10 @@ interface Props {
     summary?: string;
     prev?: PagerLink;
     next?: PagerLink;
+    parallelHref?: string;  // set only when the story exists in both languages
 }
 
-const { lang, contentLang, title, no, date, summary, prev, next } = Astro.props;
+const { lang, contentLang, title, no, date, summary, prev, next, parallelHref } = Astro.props;
 const t = useTranslations(lang);
 const untranslated = contentLang !== lang;
 const textLang = htmlLang[contentLang];
@@ -42,6 +38,7 @@ const textLang = htmlLang[contentLang];
             </p>
             <h1 lang={textLang}>{title}</h1>
             {summary && <p class="summary" lang={textLang}>{summary}</p>}
+            {parallelHref && <a class="mode label" href={parallelHref}>{t('record.parallel')} &gt;</a>}
         </header>
 
         {untranslated && <p class="note notice">{t('record.untranslated')}</p>}
@@ -50,21 +47,7 @@ const textLang = htmlLang[contentLang];
             <slot />
         </div>
 
-        <nav class="pager" aria-label={t('record.pager')}>
-            {prev ? (
-                <a class="prev" href={prev.href} rel="prev">
-                    <span class="label">{t('record.prev')}</span>
-                    <span class="pager-title" lang={prev.lang}>{prev.title}</span>
-                </a>
-            ) : <span />}
-            <a class="index label" href={url(`${lang}/records/`)}>{t('record.index')}</a>
-            {next ? (
-                <a class="next" href={next.href} rel="next">
-                    <span class="label">{t('record.next')}</span>
-                    <span class="pager-title" lang={next.lang}>{next.title}</span>
-                </a>
-            ) : <span />}
-        </nav>
+        <RecordPager lang={lang} prev={prev} next={next} />
     </article>
 </BaseLayout>
 
@@ -103,6 +86,14 @@ const textLang = htmlLang[contentLang];
         line-height: 1.8;
         color: var(--text-muted);
     }
+    .mode {
+        justify-self: start;
+        margin-top: var(--s-2);
+        border-bottom: 0;
+    }
+    .mode:hover {
+        color: var(--signal);
+    }
     .notice {
         margin-bottom: var(--s-6);
         padding: var(--s-3) var(--s-4);
@@ -110,51 +101,9 @@ const textLang = htmlLang[contentLang];
         background: var(--surface-1);
     }
 
-    /* ---------- Previous / next ---------- */
-    .pager {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: start;
-        gap: var(--s-5);
-        margin-top: var(--s-9);
-        padding-top: var(--s-5);
-        border-top: 1px solid var(--line);
-    }
-    .pager a {
-        border-bottom: 0;
-    }
-    .prev,
-    .next {
-        display: grid;
-        gap: var(--s-1);
-    }
-    .next {
-        text-align: right;
-    }
-    .pager-title {
-        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
-        color: var(--text);
-        transition: color 150ms ease;
-    }
-    .pager a:hover .pager-title,
-    .pager a.index:hover {
-        color: var(--text-strong);
-    }
-    .index {
-        padding-top: 2px;
-    }
-
     @media (max-width: 700px) {
         .reading {
             padding: var(--s-8) var(--s-5) 0;
-        }
-        .pager {
-            grid-template-columns: 1fr 1fr;
-        }
-        .index {
-            grid-column: 1 / -1;
-            grid-row: 2;
-            justify-self: center;
         }
     }
 </style>

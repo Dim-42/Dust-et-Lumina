@@ -2,11 +2,11 @@
 title: "样例记录 02"
 no: "R-002"
 date: 2026-02-20
-summary: "占位摘要：Curabitur pretium tincidunt lacus."
+summary: "占位摘要：第二篇示例记录，共三段，用来测试翻页导航与双语对照。"
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur pretium tincidunt lacus, nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris.
+第二篇示例记录的第一段。这篇记录比第一篇短，只有三个段落，主要用来检查上一篇与下一篇的导航，以及在双语对照模式下，较短的文章是否同样能够逐段对齐。
 
-Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam.
+第二段。在双语对照页面中，中文与英文的长度通常并不相同，中文往往更短一些。逐段配对之后，每一对段落的顶部始终对齐，较短的一侧下方会自然留出空白。
 
-Maecenas fermentum consequat mi. Donec fermentum. Pellentesque malesuada nulla a mi. Duis sapien sem, aliquet nec, commodo eget, consequat quis, neque. Aliquam faucibus, elit ut dictum aliquet, felis nisl adipiscing sapien, sed malesuada diam lacus eget erat.
+第三段，也是最后一段。如果之后为这篇记录补写更多内容，请记得中英文两个版本保持相同的段落数量和顺序，否则双语对照页面会在构建时给出提示。
