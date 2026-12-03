@@ -1,0 +1,58 @@
+---
+// Parallel reading page for a chapter: /zh/records/<work>/<chapter>/parallel/.
+// Only built for chapters that exist in both languages. The page's language
+// is the left column, the other language the right.
+import { langs, type Lang } from '../../../../../i18n/config';
+import {
+    getWorks, formatDate, isComplete, pagerLink, workLink,
+    workHref, chapterHref, type Work, type Chapter,
+} from '../../../../../utils/records';
+import { splitBlocks, pairBlocks } from '../../../../../utils/parallel';
+import ParallelLayout from '../../../../../layouts/reading/ParallelLayout.astro';
+
+export async function getStaticPaths() {
+    // Neighbours come from the full chapter list, so previous / next follow the
+    // same order as the normal reading pages, even across untranslated chapters.
+    const works = await getWorks();
+    return langs.flatMap((lang) =>
+        works.flatMap((work) =>
+            work.chapters.flatMap((chapter, i) =>
+                isComplete(chapter.versions)
+                    ? [{
+                        params: { lang, work: work.slug, chapter: chapter.slug },
+                        props: { work, chapter, prev: work.chapters[i - 1], next: work.chapters[i + 1] },
+                    }]
+                    : []
+            )
+        )
+    );
+}
+
+const lang = Astro.params.lang as Lang;
+const other = langs.find((l) => l !== lang)!;
+const { work, chapter, prev, next } = Astro.props as { work: Work; chapter: Chapter; prev?: Chapter; next?: Chapter };
+const primary = chapter.versions[lang]!;
+const secondary = chapter.versions[other]!;
+
+const pairs = pairBlocks(
+    await splitBlocks(primary.rendered?.html ?? ''),
+    await splitBlocks(secondary.rendered?.html ?? ''),
+    `${work.slug}/${chapter.slug} (${lang} / ${other})`,
+);
+---
+
+<ParallelLayout
+    lang={lang}
+    other={other}
+    kicker="CHAPTER"
+    work={workLink(work, lang)}
+    title={primary.data.title}
+    otherTitle={secondary.data.title}
+    no={primary.data.no}
+    date={primary.data.date && formatDate(primary.data.date)}
+    pairs={pairs}
+    indexHref={workHref(lang, work)}
+    singleHref={chapterHref(lang, work, chapter)}
+    prev={pagerLink(work, prev, lang, 'parallel')}
+    next={pagerLink(work, next, lang, 'parallel')}
+/>

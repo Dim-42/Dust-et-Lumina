@@ -1,6 +1,7 @@
 ---
-title: "Sample Record 01"
-no: "R-001"
+title: "Sample Chapter 01"
+no: "01"
+order: 1
 date: 2026-01-15
 summary: "Placeholder summary: Lorem ipsum dolor sit amet, consectetur adipiscing elit."
 ---

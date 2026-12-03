@@ -1,11 +1,13 @@
 ---
-// Records index: every story, oldest first, in the current language.
+// Records page: every work, grouped by `group` (src/config/records.ts) in the
+// order listed there, and sorted by `order` inside each group.
+// This is a first-pass list; the real records overview will be designed later.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { htmlLang, langs, type Lang } from '../../../i18n/config';
+import { langs, type Lang } from '../../../i18n/config';
 import { sections } from '../../../config/sections';
+import { recordGroups } from '../../../config/records';
 import { useTranslations } from '../../../i18n/ui';
-import { url } from '../../../utils/url';
-import { getStories, pickEntry, splitId, formatDate } from '../../../utils/records';
+import { getWorks, pick, textLang, workHref } from '../../../utils/records';
 
 export function getStaticPaths() {
     return langs.map((lang) => ({ params: { lang } }));
@@ -15,45 +17,59 @@ const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const no = sections.find((s) => s.key === 'records')!.no;
 
-const items = (await getStories()).map((story) => {
-    const entry = pickEntry(story, lang);
+const items = (await getWorks()).map((work) => {
+    const entry = pick(work.versions, lang);
     return {
-        href: url(`${lang}/records/${story.slug}/`),
+        href: workHref(lang, work),
         data: entry.data,
-        textLang: htmlLang[splitId(entry.id).lang],
-        untranslated: !story.entries[lang],
+        textLang: textLang(entry),
+        untranslated: !work.versions[lang],
+        chapterCount: work.chapters.length,
     };
 });
+
+const groups = recordGroups
+    .map((group) => ({ group, items: items.filter((item) => item.data.group === group) }))
+    .filter((g) => g.items.length > 0);
 ---
 
 <BaseLayout lang={lang} title={t('nav.records')} current="records">
     <section class="records">
         <header class="records-head">
-            <p class="label">SECTION <span class="accent accent-flat">{no}</span><span class="sep">//</span>records</p>
+            <p class="label">SECTION <span class="accent">{no}</span><span class="sep">//</span>records</p>
             <h1>{t('nav.records')}</h1>
         </header>
 
-        {items.length === 0 ? (
-            <p class="note">{t('records.empty')}</p>
-        ) : (
-            <ol class="list">
-                {items.map((item) => (
-                    <li>
-                        <a href={item.href}>
-                            <span class="no accent">{item.data.no}</span>
-                            <span class="main">
-                                <span class="title" lang={item.textLang}>{item.data.title}</span>
-                                {item.data.summary && <span class="summary" lang={item.textLang}>{item.data.summary}</span>}
-                            </span>
-                            <span class="meta">
-                                <span class="accent accent-flat">{formatDate(item.data.date)}</span>
-                                {item.untranslated && <span class="label">{t('records.untranslated')}</span>}
-                            </span>
-                        </a>
-                    </li>
-                ))}
-            </ol>
-        )}
+        {groups.length === 0 && <p class="note">{t('records.empty')}</p>}
+
+        {groups.map(({ group, items }) => (
+            <section class="group" aria-labelledby={`group-${group}`}>
+                <p class="label group-label" id={`group-${group}`}>
+                    <span class="sep">//</span>{t(`records.group.${group}`)}
+                </p>
+                <ol class="list">
+                    {items.map((item, i) => (
+                        <li>
+                            <a href={item.href}>
+                                <span class="no accent">{String(i + 1).padStart(2, '0')}</span>
+                                <span class="main">
+                                    <span class="title" lang={item.textLang}>{item.data.title}</span>
+                                    {item.data.summary && <span class="summary" lang={item.textLang}>{item.data.summary}</span>}
+                                </span>
+                                <span class="meta">
+                                    <span class="label">{t(`work.status.${item.data.status}`)}</span>
+                                    {item.data.form === 'serial' && item.chapterCount > 0 && (
+                                        <span class="accent">{item.chapterCount} CH</span>
+                                    )}
+                                    {item.data.period?.label && <span class="accent">{item.data.period.label}</span>}
+                                    {item.untranslated && <span class="label">{t('records.untranslated')}</span>}
+                                </span>
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        ))}
     </section>
 </BaseLayout>
 
@@ -71,6 +87,13 @@ const items = (await getStories()).map((story) => {
     }
     h1 {
         font-size: var(--fs-h1);
+    }
+
+    .group + .group {
+        margin-top: var(--s-8);
+    }
+    .group-label {
+        margin-bottom: var(--s-3);
     }
 
     .list {
@@ -140,4 +163,4 @@ const items = (await getStories()).map((story) => {
             grid-row: 2;
         }
     }
-</style>
+</style>

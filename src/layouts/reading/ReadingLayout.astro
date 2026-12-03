@@ -1,29 +1,37 @@
 ---
 // Default reading layout: record header, prose body, previous / next.
-// Other layouts for special stories go next to this file and are added
-// to the layout table in src/pages/[lang]/records/[slug].astro.
+// Used for chapters and for oneshot works. Other layouts for special stories
+// go next to this file and are added to the layout table in
+// src/pages/[lang]/records/[work]/[chapter]/index.astro (chapters) or
+// src/pages/[lang]/records/[work]/index.astro (oneshots).
 import BaseLayout from '../BaseLayout.astro';
 import '../../styles/prose.css';
 import { htmlLang, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/ui';
-import type { PagerLink } from '../../utils/records';
+import type { PagerLink, WorkLink } from '../../utils/records';
 import RecordPager from '../../components/RecordPager.astro';
 import ViewSwitch from '../../components/ViewSwitch.astro';
 
 interface Props {
     lang: Lang;             // interface language, from the URL
     contentLang: Lang;      // language the text is actually in
+    kicker?: string;        // first word of the label row: RECORD, CHAPTER ...
+    work?: WorkLink;        // set on chapter pages
     title: string;
     no?: string;
-    date: string;           // already formatted, e.g. 2026.01.15
+    date?: string;          // already formatted, e.g. 2026.01.15
     summary?: string;
+    indexHref: string;      // where the pager's index link goes
     prev?: PagerLink;
     next?: PagerLink;
     singleHref: string;     // this page, for the view switch
-    parallelHref?: string;  // set only when the story exists in both languages
+    parallelHref?: string;  // set only when the text exists in both languages
 }
 
-const { lang, contentLang, title, no, date, summary, prev, next, singleHref, parallelHref } = Astro.props;
+const {
+    lang, contentLang, kicker = 'RECORD', work, title, no, date, summary,
+    indexHref, prev, next, singleHref, parallelHref,
+} = Astro.props;
 const t = useTranslations(lang);
 const untranslated = contentLang !== lang;
 const textLang = htmlLang[contentLang];
@@ -36,11 +44,12 @@ const textLang = htmlLang[contentLang];
         <header class="reading-head">
             <div class="meta-row">
                 <p class="label">
-                    RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
-                    <span class="sep">//</span><span class="accent accent-flat">{date}</span>
+                    {kicker}{no && <> <span class="accent">{no}</span></>}
+                    {date && <><span class="sep">//</span><span class="accent">{date}</span></>}
                 </p>
                 <ViewSwitch lang={lang} current="single" singleHref={singleHref} parallelHref={parallelHref} />
             </div>
+            {work && <a class="work-link" href={work.href} lang={work.lang}>{work.title}</a>}
             <h1 lang={textLang}>{title}</h1>
             {summary && <p class="summary" lang={textLang}>{summary}</p>}
         </header>
@@ -51,7 +60,7 @@ const textLang = htmlLang[contentLang];
             <slot />
         </div>
 
-        <RecordPager lang={lang} prev={prev} next={next} />
+        <RecordPager lang={lang} indexHref={indexHref} prev={prev} next={next} />
     </article>
 </BaseLayout>
 
@@ -90,6 +99,17 @@ const textLang = htmlLang[contentLang];
         line-height: 1.8;
         color: var(--text-muted);
     }
+    .work-link {
+        justify-self: start;
+        border-bottom: 0;
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        color: var(--text-muted);
+        transition: color 150ms ease;
+    }
+    .work-link:hover {
+        color: var(--text-strong);
+    }
     .meta-row {
         display: flex;
         justify-content: space-between;
@@ -108,4 +128,4 @@ const textLang = htmlLang[contentLang];
             padding: var(--s-8) var(--s-5) 0;
         }
     }
-</style>
+</style>

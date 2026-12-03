@@ -1,6 +1,7 @@
 ---
-title: "Sample Record 02"
-no: "R-002"
+title: "Sample Chapter 02"
+no: "02"
+order: 2
 date: 2026-02-20
 summary: "Placeholder summary: Curabitur pretium tincidunt lacus."
 ---

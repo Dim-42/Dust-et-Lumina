@@ -23,7 +23,7 @@ const t = useTranslations(lang);
 
 <BaseLayout lang={lang} title={t(`nav.${section}`)} current={section}>
     <article class="section-wip">
-        <p class="label">SECTION <span class="accent accent-flat">{no}</span><span class="sep">//</span>{section}</p>
+        <p class="label">SECTION <span class="accent">{no}</span><span class="sep">//</span>{section}</p>
         <h1>{t(`nav.${section}`)}</h1>
         <p class="note">{t('section.wip')}</p>
     </article>

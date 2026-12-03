@@ -1,0 +1,56 @@
+---
+// One reading page per chapter and language: /zh/records/<work>/<chapter>/.
+// A chapter missing one language still gets a page in that language, which
+// shows the other language with a notice instead of a 404.
+import { render } from 'astro:content';
+import { langs, type Lang } from '../../../../../i18n/config';
+import {
+    getWorks, pick, splitId, formatDate, isComplete, pagerLink, workLink,
+    workHref, chapterHref, type Work, type Chapter,
+} from '../../../../../utils/records';
+import ReadingLayout from '../../../../../layouts/reading/ReadingLayout.astro';
+
+export async function getStaticPaths() {
+    const works = await getWorks();
+    return langs.flatMap((lang) =>
+        works.flatMap((work) =>
+            work.chapters.map((chapter, i) => ({
+                params: { lang, work: work.slug, chapter: chapter.slug },
+                props: { work, chapter, prev: work.chapters[i - 1], next: work.chapters[i + 1] },
+            }))
+        )
+    );
+}
+
+// Layout table: the chapter's `layout` field picks one of these.
+// Add a new layout here and to the enum in src/content.config.ts.
+const layouts = {
+    default: ReadingLayout,
+} as const;
+
+const lang = Astro.params.lang as Lang;
+const { work, chapter, prev, next } = Astro.props as { work: Work; chapter: Chapter; prev?: Chapter; next?: Chapter };
+
+const entry = pick(chapter.versions, lang);
+const contentLang = splitId(entry.id).lang;
+const { Content } = await render(entry);
+const Layout = layouts[entry.data.layout];
+---
+
+<Layout
+    lang={lang}
+    contentLang={contentLang}
+    kicker="CHAPTER"
+    work={workLink(work, lang)}
+    title={entry.data.title}
+    no={entry.data.no}
+    date={entry.data.date && formatDate(entry.data.date)}
+    summary={entry.data.summary}
+    indexHref={workHref(lang, work)}
+    prev={pagerLink(work, prev, lang)}
+    next={pagerLink(work, next, lang)}
+    singleHref={chapterHref(lang, work, chapter)}
+    parallelHref={isComplete(chapter.versions) ? chapterHref(lang, work, chapter, 'parallel') : undefined}
+>
+    <Content />
+</Layout>

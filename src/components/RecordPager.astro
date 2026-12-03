@@ -4,15 +4,15 @@
 import { useTranslations } from '../i18n/ui';
 import type { Lang } from '../i18n/config';
 import type { PagerLink } from '../utils/records';
-import { url } from '../utils/url';
 
 interface Props {
     lang: Lang;
+    indexHref: string;      // the work's table of contents, or the records page for a oneshot
     prev?: PagerLink;
     next?: PagerLink;
 }
 
-const { lang, prev, next } = Astro.props;
+const { lang, indexHref, prev, next } = Astro.props;
 const t = useTranslations(lang);
 ---
 
@@ -24,7 +24,7 @@ const t = useTranslations(lang);
             {prev.single && <span class="label tag">{t('record.single')}</span>}
         </a>
     ) : <span />}
-    <a class="index label" href={url(`${lang}/records/`)}>{t('record.index')}</a>
+    <a class="index label" href={indexHref}>{t('record.index')}</a>
     {next ? (
         <a class="next" href={next.href} rel="next">
             <span class="label">{t('record.next')}</span>

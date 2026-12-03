@@ -1,0 +1,56 @@
+---
+// One page per work and language: /zh/records/<work>/, /en/records/<work>/.
+//     serial  -> table of contents (preface + chapter list)
+//     oneshot -> the text itself, in a reading layout
+// A work missing one language still gets a page in that language, which
+// shows the other language with a notice instead of a 404.
+import { render } from 'astro:content';
+import { langs, type Lang } from '../../../../i18n/config';
+import { getWorks, pick, splitId, formatDate, isComplete, recordsHref, workHref, type Work } from '../../../../utils/records';
+import ReadingLayout from '../../../../layouts/reading/ReadingLayout.astro';
+import WorkIndexLayout from '../../../../layouts/work/WorkIndexLayout.astro';
+
+export async function getStaticPaths() {
+    const works = await getWorks();
+    return langs.flatMap((lang) =>
+        works.map((work) => ({ params: { lang, work: work.slug }, props: { work } }))
+    );
+}
+
+// Layout tables: `indexLayout` (serial) and `layout` (oneshot) pick one of these.
+// Add a new layout here and to the matching enum in src/content.config.ts.
+const indexLayouts = {
+    default: WorkIndexLayout,
+} as const;
+const readingLayouts = {
+    default: ReadingLayout,
+} as const;
+
+const lang = Astro.params.lang as Lang;
+const { work } = Astro.props as { work: Work };
+
+const entry = pick(work.versions, lang);
+const contentLang = splitId(entry.id).lang;
+const { Content } = await render(entry);
+const IndexLayout = indexLayouts[entry.data.indexLayout];
+const Reading = readingLayouts[entry.data.layout];
+---
+
+{entry.data.form === 'serial' ? (
+    <IndexLayout lang={lang} contentLang={contentLang} work={work}>
+        <Content />
+    </IndexLayout>
+) : (
+    <Reading
+        lang={lang}
+        contentLang={contentLang}
+        title={entry.data.title}
+        date={entry.data.date && formatDate(entry.data.date)}
+        summary={entry.data.summary}
+        indexHref={recordsHref(lang)}
+        singleHref={workHref(lang, work)}
+        parallelHref={isComplete(work.versions) ? workHref(lang, work, 'parallel') : undefined}
+    >
+        <Content />
+    </Reading>
+)}

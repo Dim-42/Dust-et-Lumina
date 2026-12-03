@@ -1,0 +1,41 @@
+---
+// Parallel reading page for a oneshot work: /zh/records/<work>/parallel/.
+// Only built for oneshots that exist in both languages. Serial works have
+// parallel pages per chapter instead, in [chapter]/parallel.astro.
+import { langs, type Lang } from '../../../../i18n/config';
+import { getWorks, pick, formatDate, isComplete, recordsHref, workHref, type Work } from '../../../../utils/records';
+import { splitBlocks, pairBlocks } from '../../../../utils/parallel';
+import ParallelLayout from '../../../../layouts/reading/ParallelLayout.astro';
+
+export async function getStaticPaths() {
+    const works = (await getWorks()).filter((work) =>
+        pick(work.versions, langs[0]).data.form === 'oneshot' && isComplete(work.versions)
+    );
+    return langs.flatMap((lang) =>
+        works.map((work) => ({ params: { lang, work: work.slug }, props: { work } }))
+    );
+}
+
+const lang = Astro.params.lang as Lang;
+const other = langs.find((l) => l !== lang)!;
+const { work } = Astro.props as { work: Work };
+const primary = work.versions[lang]!;
+const secondary = work.versions[other]!;
+
+const pairs = pairBlocks(
+    await splitBlocks(primary.rendered?.html ?? ''),
+    await splitBlocks(secondary.rendered?.html ?? ''),
+    `${work.slug} (${lang} / ${other})`,
+);
+---
+
+<ParallelLayout
+    lang={lang}
+    other={other}
+    title={primary.data.title}
+    otherTitle={secondary.data.title}
+    date={primary.data.date && formatDate(primary.data.date)}
+    pairs={pairs}
+    indexHref={recordsHref(lang)}
+    singleHref={workHref(lang, work)}
+/>

@@ -36,8 +36,15 @@ export const ui = {
 
         'records.empty': '暂无记录。',
         'records.untranslated': '仅英文',
-        'record.prev': '上一篇',
-        'record.next': '下一篇',
+        'records.group.story': '正篇',
+        'records.group.au': '故事外',
+        'work.status.ongoing': '连载中',
+        'work.status.complete': '已完结',
+        'work.status.upcoming': '即将公开',
+        'work.empty': '尚无已公开的章节。',
+        'work.back': '返回故事列表',
+        'record.prev': '上一章',
+        'record.next': '下一章',
         'record.index': '返回目录',
         'record.pager': '记录翻页',
         'record.untranslated': '本篇暂无中文译本，以下为英文原文。',
@@ -82,8 +89,15 @@ export const ui = {
 
         'records.empty': 'No records yet.',
         'records.untranslated': 'Chinese only',
-        'record.prev': 'Previous',
-        'record.next': 'Next',
+        'records.group.story': 'Stories',
+        'records.group.au': 'Outside the story',
+        'work.status.ongoing': 'Ongoing',
+        'work.status.complete': 'Complete',
+        'work.status.upcoming': 'Upcoming',
+        'work.empty': 'No chapters published yet.',
+        'work.back': 'Back to records',
+        'record.prev': 'Previous chapter',
+        'record.next': 'Next chapter',
         'record.index': 'Back to index',
         'record.pager': 'Record navigation',
         'record.untranslated': 'This record has no English translation yet. The original Chinese text follows.',
@@ -104,4 +118,4 @@ export function useTranslations(lang: Lang) {
     return function t(key: UiKey): string {
         return (ui[lang] as Record<string, string>)[key] ?? ui[defaultLang][key];
     };
-}
+}

@@ -7,24 +7,30 @@ import '../../styles/prose.css';
 import { htmlLang, languages, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/ui';
 import type { BlockPair } from '../../utils/parallel';
-import type { PagerLink } from '../../utils/records';
+import type { PagerLink, WorkLink } from '../../utils/records';
 import RecordPager from '../../components/RecordPager.astro';
 import ViewSwitch from '../../components/ViewSwitch.astro';
 
 interface Props {
     lang: Lang;             // page language: left column
     other: Lang;            // the other language: right column
+    kicker?: string;        // first word of the label row: RECORD, CHAPTER ...
+    work?: WorkLink;        // set on chapter pages
     title: string;          // title in the page language
     otherTitle: string;     // title in the other language
     no?: string;
-    date: string;
+    date?: string;
     pairs: BlockPair[];
+    indexHref: string;      // where the pager's index link goes
     singleHref: string;     // back to the single-language reading page
     prev?: PagerLink;
     next?: PagerLink;
 }
 
-const { lang, other, title, otherTitle, no, date, pairs, singleHref, prev, next } = Astro.props;
+const {
+    lang, other, kicker = 'RECORD', work, title, otherTitle, no, date, pairs,
+    indexHref, singleHref, prev, next,
+} = Astro.props;
 const t = useTranslations(lang);
 const primaryLang = htmlLang[lang];
 const secondaryLang = htmlLang[other];
@@ -35,11 +41,12 @@ const secondaryLang = htmlLang[other];
         <header class="parallel-head">
             <div class="meta-row">
                 <p class="label">
-                    RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
-                    <span class="sep">//</span><span class="accent accent-flat">{date}</span>
+                    {kicker}{no && <> <span class="accent">{no}</span></>}
+                    {date && <><span class="sep">//</span><span class="accent">{date}</span></>}
                 </p>
                 <ViewSwitch lang={lang} current="parallel" singleHref={singleHref} parallelHref={Astro.url.pathname} />
             </div>
+            {work && <a class="work-link" href={work.href} lang={work.lang}>{work.title}</a>}
             <div class="row titles">
                 <div class="cell primary">
                     <p class="label tag">{languages[lang]}</p>
@@ -61,7 +68,7 @@ const secondaryLang = htmlLang[other];
             ))}
         </div>
 
-        <RecordPager lang={lang} prev={prev} next={next} />
+        <RecordPager lang={lang} indexHref={indexHref} prev={prev} next={next} />
     </article>
 </BaseLayout>
 
@@ -125,6 +132,17 @@ const secondaryLang = htmlLang[other];
         letter-spacing: var(--ls-heading);
         color: var(--text-muted);
     }
+    .work-link {
+        justify-self: start;
+        border-bottom: 0;
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        color: var(--text-muted);
+        transition: color 150ms ease;
+    }
+    .work-link:hover {
+        color: var(--text-strong);
+    }
     .meta-row {
         display: flex;
         justify-content: space-between;
@@ -179,4 +197,4 @@ const secondaryLang = htmlLang[other];
             display: none;          /* one scene break is enough when stacked */
         }
     }
-</style>
+</style>

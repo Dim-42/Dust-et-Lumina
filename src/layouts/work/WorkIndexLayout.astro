@@ -1,0 +1,201 @@
+---
+// Default table-of-contents layout for a serial work: header (title, status,
+// period), the preface from the work file's body, then the chapter list.
+// Other layouts for special works go next to this file and are added to
+// the layout table in src/pages/[lang]/records/[work]/index.astro.
+import { Image } from 'astro:assets';
+import BaseLayout from '../BaseLayout.astro';
+import '../../styles/prose.css';
+import { htmlLang, langs, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import { pick, textLang, chapterHref, recordsHref, type Work } from '../../utils/records';
+
+interface Props {
+    lang: Lang;             // interface language, from the URL
+    contentLang: Lang;      // language the work file is actually in
+    work: Work;
+}
+
+const { lang, contentLang, work } = Astro.props;
+const t = useTranslations(lang);
+const data = pick(work.versions, lang).data;
+const untranslated = contentLang !== lang;
+const workLang = htmlLang[contentLang];
+const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];   // subtitle = title in the other language
+
+const chapters = work.chapters.map((chapter) => {
+    const entry = pick(chapter.versions, lang);
+    return {
+        href: chapterHref(lang, work, chapter),
+        no: entry.data.no,
+        title: entry.data.title,
+        lang: textLang(entry),
+        untranslated: !chapter.versions[lang],
+    };
+});
+---
+
+<BaseLayout lang={lang} title={data.title} description={data.summary} current="records">
+    {untranslated && <meta slot="head" name="robots" content="noindex" />}
+
+    <article class="work">
+        <header class="work-head">
+            <p class="label">
+                WORK<span class="sep">//</span>{t(`records.group.${data.group}`)}<span class="sep">//</span>{t(`work.status.${data.status}`)}
+                {data.period?.label && <><span class="sep">//</span><span class="accent">{data.period.label}</span></>}
+            </p>
+            <h1 lang={workLang}>{data.title}</h1>
+            {data.subtitle && <p class="subtitle" lang={subtitleLang}>{data.subtitle}</p>}
+            {data.summary && <p class="summary" lang={workLang}>{data.summary}</p>}
+        </header>
+
+        {data.cover && <Image class="cover" src={data.cover} alt="" widths={[480, 960]} sizes="(max-width: 700px) 100vw, 480px" />}
+
+        {untranslated && <p class="note notice">{t('record.untranslated')}</p>}
+
+        <div class="prose preface" lang={workLang}>
+            <slot />
+        </div>
+
+        <section class="contents" aria-labelledby="contents-title">
+            <p class="label" id="contents-title">CONTENTS<span class="sep">//</span>{chapters.length}</p>
+            {chapters.length === 0 ? (
+                <p class="note">{t('work.empty')}</p>
+            ) : (
+                <ol class="chapters">
+                    {chapters.map((c) => (
+                        <li>
+                            <a href={c.href}>
+                                <span class="no accent">{c.no}</span>
+                                <span class="title" lang={c.lang}>{c.title}</span>
+                                {c.untranslated && <span class="label">{t('records.untranslated')}</span>}
+                            </a>
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </section>
+
+        <p class="back"><a class="label" href={recordsHref(lang)}>{t('work.back')}</a></p>
+    </article>
+</BaseLayout>
+
+<style>
+    .work {
+        width: 100%;
+        max-width: calc(var(--measure) + 2 * var(--s-6));
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+
+    /* ---------- Header ---------- */
+    .work-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-3);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-7);
+        border-bottom: 1px solid var(--line);
+    }
+    .work-head::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .subtitle {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        color: var(--text-muted);
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        color: var(--text-muted);
+    }
+    .cover {
+        display: block;
+        width: 100%;
+        max-width: 480px;
+        height: auto;
+        margin-bottom: var(--s-7);
+        border: 1px solid var(--line);
+    }
+    .notice {
+        margin-bottom: var(--s-6);
+        padding: var(--s-3) var(--s-4);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+    .preface:empty {
+        display: none;
+    }
+
+    /* ---------- Chapter list ---------- */
+    .contents {
+        display: grid;
+        gap: var(--s-4);
+        margin-top: var(--s-8);
+    }
+    .chapters {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--line-strong);
+    }
+    .chapters li {
+        border-bottom: 1px solid var(--line);
+    }
+    .chapters a {
+        display: grid;
+        grid-template-columns: 72px 1fr auto;     /* number | title | language tag */
+        align-items: baseline;
+        gap: var(--s-4);
+        padding: var(--s-4) var(--s-3);
+        border-bottom: 0;
+        color: var(--text);
+        transition: background-color 150ms ease;
+    }
+    .chapters a:hover {
+        background: var(--fill-hover);
+    }
+    .no {
+        font-size: var(--fs-label);
+        color: var(--text-muted);
+    }
+    .chapters a:hover .no {
+        color: var(--signal);
+    }
+    .title {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-body) * var(--script-adjust, 1));
+        font-weight: 500;
+        font-variant-numeric: lining-nums;
+        color: var(--text-strong);
+    }
+    .back {
+        margin-top: var(--s-8);
+    }
+    .back a {
+        border-bottom: 0;
+    }
+
+    @media (max-width: 700px) {
+        .work {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+        .chapters a {
+            grid-template-columns: 48px 1fr;
+        }
+        .chapters a .label {
+            grid-column: 2;
+        }
+    }
+</style>

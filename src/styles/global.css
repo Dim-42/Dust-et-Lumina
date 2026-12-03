@@ -87,7 +87,9 @@ a:hover { border-bottom-color: var(--link-underline-hover); }
     text-transform: uppercase;
 }
 
-/* Flattened accent*/
+/* Flattened accent: a squashed variant for large, standalone codes.
+   Not for numbers inside .label rows: there Orbitron is used unsquashed,
+   because its cap height (0.72em) already matches JetBrains Mono (0.73em). */
 .accent-flat {
     display: inline-block;          /* transform needs a block or inline-block box */
     line-height: 1;                 /* box = 1em, so 88% is exactly Orbitron's baseline */
