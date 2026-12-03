@@ -33,6 +33,8 @@ export const ui = {
         'record.untranslated': '本篇暂无中文译本，以下为英文原文。',
         'record.parallel': '双语对照',
         'record.single': '单语阅读',
+        'record.noParallel': '暂无双语对照',
+        'record.view': '阅读视图',
 
         'footer.motto': 'Dust et Lumina',
         'footer.legacy': '旧版档案',        
@@ -67,6 +69,8 @@ export const ui = {
         'record.untranslated': 'This record has no English translation yet. The original Chinese text follows.',
         'record.parallel': 'Parallel text',
         'record.single': 'Single language',
+        'record.noParallel': 'No parallel text yet',
+        'record.view': 'Reading view',
 
         'footer.motto': 'Dust et Lumina',
         'footer.legacy': 'Legacy archive',

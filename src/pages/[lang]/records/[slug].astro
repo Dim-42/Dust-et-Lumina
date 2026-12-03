@@ -42,6 +42,7 @@ const Layout = layouts[entry.data.layout];
     summary={entry.data.summary}
     prev={pagerLink(prev, lang)}
     next={pagerLink(next, lang)}
+    singleHref={url(`${lang}/records/${story.slug}/`)}
     parallelHref={isComplete(story) ? url(`${lang}/records/${story.slug}/parallel/`) : undefined}
 >
     <Content />

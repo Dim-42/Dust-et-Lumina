@@ -8,6 +8,7 @@ import { htmlLang, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/ui';
 import type { PagerLink } from '../../utils/records';
 import RecordPager from '../../components/RecordPager.astro';
+import ViewSwitch from '../../components/ViewSwitch.astro';
 
 interface Props {
     lang: Lang;             // interface language, from the URL
@@ -18,10 +19,11 @@ interface Props {
     summary?: string;
     prev?: PagerLink;
     next?: PagerLink;
+    singleHref: string;     // this page, for the view switch
     parallelHref?: string;  // set only when the story exists in both languages
 }
 
-const { lang, contentLang, title, no, date, summary, prev, next, parallelHref } = Astro.props;
+const { lang, contentLang, title, no, date, summary, prev, next, singleHref, parallelHref } = Astro.props;
 const t = useTranslations(lang);
 const untranslated = contentLang !== lang;
 const textLang = htmlLang[contentLang];
@@ -32,13 +34,15 @@ const textLang = htmlLang[contentLang];
 
     <article class="reading">
         <header class="reading-head">
-            <p class="label">
-                RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
-                <span class="sep">//</span><span class="accent accent-flat">{date}</span>
-            </p>
+            <div class="meta-row">
+                <p class="label">
+                    RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
+                    <span class="sep">//</span><span class="accent accent-flat">{date}</span>
+                </p>
+                <ViewSwitch lang={lang} current="single" singleHref={singleHref} parallelHref={parallelHref} />
+            </div>
             <h1 lang={textLang}>{title}</h1>
             {summary && <p class="summary" lang={textLang}>{summary}</p>}
-            {parallelHref && <a class="mode label" href={parallelHref}>{t('record.parallel')} &gt;</a>}
         </header>
 
         {untranslated && <p class="note notice">{t('record.untranslated')}</p>}
@@ -86,13 +90,11 @@ const textLang = htmlLang[contentLang];
         line-height: 1.8;
         color: var(--text-muted);
     }
-    .mode {
-        justify-self: start;
-        margin-top: var(--s-2);
-        border-bottom: 0;
-    }
-    .mode:hover {
-        color: var(--signal);
+    .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--s-4);
     }
     .notice {
         margin-bottom: var(--s-6);

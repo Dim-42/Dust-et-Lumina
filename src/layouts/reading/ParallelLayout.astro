@@ -9,6 +9,7 @@ import { useTranslations } from '../../i18n/ui';
 import type { BlockPair } from '../../utils/parallel';
 import type { PagerLink } from '../../utils/records';
 import RecordPager from '../../components/RecordPager.astro';
+import ViewSwitch from '../../components/ViewSwitch.astro';
 
 interface Props {
     lang: Lang;             // page language: left column
@@ -32,11 +33,13 @@ const secondaryLang = htmlLang[other];
 <BaseLayout lang={lang} title={`${title} · ${t('record.parallel')}`} current="records">
     <article class="parallel">
         <header class="parallel-head">
-            <p class="label">
-                RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
-                <span class="sep">//</span><span class="accent accent-flat">{date}</span>
-                <span class="sep">//</span>PARALLEL
-            </p>
+            <div class="meta-row">
+                <p class="label">
+                    RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
+                    <span class="sep">//</span><span class="accent accent-flat">{date}</span>
+                </p>
+                <ViewSwitch lang={lang} current="parallel" singleHref={singleHref} parallelHref={Astro.url.pathname} />
+            </div>
             <div class="row titles">
                 <div class="cell primary">
                     <p class="label tag">{languages[lang]}</p>
@@ -47,7 +50,6 @@ const secondaryLang = htmlLang[other];
                     <p class="other-title" lang={secondaryLang}>{otherTitle}</p>
                 </div>
             </div>
-            <a class="mode label" href={singleHref}>&lt; {t('record.single')}</a>
         </header>
 
         <div class="pairs">
@@ -123,12 +125,11 @@ const secondaryLang = htmlLang[other];
         letter-spacing: var(--ls-heading);
         color: var(--text-muted);
     }
-    .mode {
-        justify-self: start;
-        border-bottom: 0;
-    }
-    .mode:hover {
-        color: var(--signal);
+    .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--s-4);
     }
 
     /* ---------- Block pairs ---------- */

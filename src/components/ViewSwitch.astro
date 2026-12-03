@@ -1,0 +1,88 @@
+---
+// Reading view switch: single language or parallel text, shown as two icons.
+// Same segmented look as LangSwitch. The current view is a span, the other a link;
+// when a story has only one language, the parallel icon is shown but disabled.
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+
+interface Props {
+    lang: Lang;
+    current: 'single' | 'parallel';
+    singleHref: string;
+    parallelHref?: string;  // leave out when the story has only one language
+}
+
+const { lang, current, singleHref, parallelHref } = Astro.props;
+const t = useTranslations(lang);
+const singleLabel = t('record.single');
+const parallelLabel = parallelHref ? t('record.parallel') : t('record.noParallel');
+---
+
+<div class="view-switch" role="group" aria-label={t('record.view')}>
+    {current === 'single' ? (
+        <span class="on" aria-current="page" title={singleLabel}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="2.5" width="7" height="11" /><path d="M6.5 5.5h3M6.5 8h3M6.5 10.5h3" /></svg>
+            <span class="visually-hidden">{singleLabel}</span>
+        </span>
+    ) : (
+        <a href={singleHref} title={singleLabel}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="2.5" width="7" height="11" /><path d="M6.5 5.5h3M6.5 8h3M6.5 10.5h3" /></svg>
+            <span class="visually-hidden">{singleLabel}</span>
+        </a>
+    )}
+    {current === 'parallel' ? (
+        <span class="on" aria-current="page" title={parallelLabel}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="6" height="11" /><rect x="8.5" y="2.5" width="6" height="11" /><path d="M3.5 5.5h2M3.5 8h2M3.5 10.5h2M10.5 5.5h2M10.5 8h2M10.5 10.5h2" /></svg>
+            <span class="visually-hidden">{parallelLabel}</span>
+        </span>
+    ) : parallelHref ? (
+        <a href={parallelHref} title={parallelLabel}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="6" height="11" /><rect x="8.5" y="2.5" width="6" height="11" /><path d="M3.5 5.5h2M3.5 8h2M3.5 10.5h2M10.5 5.5h2M10.5 8h2M10.5 10.5h2" /></svg>
+            <span class="visually-hidden">{parallelLabel}</span>
+        </a>
+    ) : (
+        <span class="off" aria-disabled="true" title={parallelLabel}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="6" height="11" /><rect x="8.5" y="2.5" width="6" height="11" /><path d="M3.5 5.5h2M3.5 8h2M3.5 10.5h2M10.5 5.5h2M10.5 8h2M10.5 10.5h2" /></svg>
+            <span class="visually-hidden">{parallelLabel}</span>
+        </span>
+    )}
+</div>
+
+<style>
+    .view-switch {
+        display: inline-flex;
+        border: 1px solid var(--line-strong);
+    }
+    .view-switch > * {
+        display: grid;
+        place-items: center;
+        padding: 4px 8px;
+        color: var(--text-muted);
+    }
+    .view-switch > * + * {
+        border-left: 1px solid var(--line);
+    }
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1;
+        shape-rendering: crispEdges;    /* keep the 1px lines sharp */
+    }
+    .on {
+        background: var(--fill-active);
+        color: var(--text-strong);
+    }
+    a {
+        border-bottom: 0;               /* cancel the global link underline */
+    }
+    a:hover {
+        color: var(--text-strong);
+        background: var(--fill-hover);
+    }
+    .off {
+        color: var(--text-faint);
+        cursor: not-allowed;
+    }
+</style>
