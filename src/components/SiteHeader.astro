@@ -8,6 +8,7 @@ import { useTranslations } from '../i18n/ui';
 import type { Lang } from '../i18n/config';
 import { url } from '../utils/url';
 import LangSwitch from './LangSwitch.astro';
+import SiteMenu from './SiteMenu.astro';
 
 interface Props {
     lang: Lang;
@@ -41,8 +42,16 @@ const t = useTranslations(lang);
         </ul>
     </nav>
 
-    <LangSwitch lang={lang} />
+    <div class="controls">
+        <LangSwitch lang={lang} />
+        <button class="menu-button label" type="button" data-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu">
+            <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="0" width="4" height="4" /><rect x="6" y="0" width="4" height="4" /><rect x="0" y="6" width="4" height="4" /><rect x="6" y="6" width="4" height="4" /></svg>
+            {t('menu.open')}
+        </button>
+    </div>
 </header>
+
+<SiteMenu lang={lang} current={current} />
 
 <script>
     // Only the overlay header reacts to scrolling: once the page has moved,
@@ -156,6 +165,32 @@ const t = useTranslations(lang);
         background: var(--signal);
     }
 
+    /* ---------- Language switch and menu button ---------- */
+    .controls {
+        display: flex;
+        align-items: center;
+        gap: var(--s-3);
+    }
+    .menu-button {
+        display: none;                 /* only on narrow screens, see below */
+        align-items: center;
+        gap: var(--s-2);
+        padding: 4px 10px;
+        border: 1px solid var(--line-strong);
+        background: none;
+        color: var(--text-strong);
+        line-height: 1.4;
+        cursor: pointer;
+    }
+    .menu-button:hover {
+        background: var(--fill-hover);
+    }
+    .menu-button svg {
+        width: 10px;
+        height: 10px;
+        fill: currentColor;
+    }
+
     /* ---------- Overlay (homepage, before scrolling) ---------- */
     .site-header[data-overlay] {
         position: fixed;
@@ -174,10 +209,13 @@ const t = useTranslations(lang);
         transition-delay: 0ms, 150ms;  /* fade in after it has made room */
     }
 
-    /* ---------- Narrow screens: navigation moves into a menu (later step) ---------- */
+    /* ---------- Narrow screens: navigation moves into the menu ---------- */
     @media (max-width: 860px) {
         .site-nav {
             display: none;
+        }
+        .menu-button {
+            display: inline-flex;
         }
         .site-header {
             justify-content: space-between;

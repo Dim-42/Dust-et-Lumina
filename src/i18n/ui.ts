@@ -20,6 +20,16 @@ export const ui = {
         'nav.encyclopedia': '百科',
         'nav.chronology': '历史',
 
+        'nav.records.desc': '阅读主线故事与片段记录',
+        'nav.personnel.desc': '人物档案与履历',
+        'nav.factions.desc': '组织、机构与阵营',
+        'nav.atlas.desc': '星区、行星与地点',
+        'nav.encyclopedia.desc': '名词、技术与物种',
+        'nav.chronology.desc': '联邦纪年与事件时间线',
+
+        'menu.open': '菜单',
+        'menu.close': '关闭',
+
         'lang.label': '语言',
 
         'section.wip': '本分区正在重建。',
@@ -55,6 +65,16 @@ export const ui = {
         'nav.atlas': 'Atlas',
         'nav.encyclopedia': 'Encyclopedia',
         'nav.chronology': 'Chronology',
+
+        'nav.records.desc': 'Main stories and fragmentary records',
+        'nav.personnel.desc': 'Personnel files and service records',
+        'nav.factions.desc': 'Organisations, institutions and alliances',
+        'nav.atlas.desc': 'Sectors, planets and places',
+        'nav.encyclopedia.desc': 'Terms, technology and species',
+        'nav.chronology.desc': 'Federal calendar and timeline of events',
+
+        'menu.open': 'Menu',
+        'menu.close': 'Close',
 
         'lang.label': 'Language',
 
