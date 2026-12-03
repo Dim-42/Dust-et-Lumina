@@ -20,16 +20,24 @@ import { htmlLang, langs, type Lang } from '../i18n/config';
 import { translatePath } from '../i18n/path';
 import { useTranslations } from '../i18n/ui';
 
+import type { SectionKey } from '../config/sections';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
 interface Props {
     title?: string;        // page title; leave out on the homepage
     description?: string;  // one sentence for search engines and link previews
     lang: Lang;            // the page's language, from the [lang] route
+    current?: SectionKey;  // which section this page belongs to, for the navigation
+    overlayHeader?: boolean;   // homepage only: transparent header over the hero
 }
 
 const {
     title,
     description,
     lang,
+    current,
+    overlayHeader = false,
 } = Astro.props;
 
 const t = useTranslations(lang);
@@ -56,12 +64,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </head>
     <body>
 
-        {/* Next step: <SiteHeader /> goes here */}
+        <SiteHeader lang={lang} current={current} overlay={overlayHeader} />
 
         <main id="main">
             <slot />
         </main>
 
-        {/* Next step: <SiteFooter /> goes here */}
+        <SiteFooter lang={lang} />
     </body>
 </html>

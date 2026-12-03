@@ -1,0 +1,43 @@
+---
+// Temporary landing page for every section, so the navigation has somewhere
+// to go. Each section will get its real page in later steps.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { langs, type Lang } from '../../../i18n/config';
+import { sections, type SectionKey } from '../../../config/sections';
+import { useTranslations } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+    // every language x every section: /zh/records/, /en/records/, ...
+    return langs.flatMap((lang) =>
+        sections.map((s) => ({ params: { lang, section: s.key }, props: { no: s.no } }))
+    );
+}
+
+const lang = Astro.params.lang as Lang;
+const section = Astro.params.section as SectionKey;
+const { no } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout lang={lang} title={t(`nav.${section}`)} current={section}>
+    <article class="section-wip">
+        <p class="label">SECTION <span class="accent accent-flat">{no}</span><span class="sep">//</span>{section}</p>
+        <h1>{t(`nav.${section}`)}</h1>
+        <p class="note">{t('section.wip')}</p>
+    </article>
+</BaseLayout>
+
+<style>
+    .section-wip {
+        max-width: var(--measure);
+        min-height: 120vh;          /* tall enough to test the sticky header */
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+        display: grid;
+        align-content: start;
+        gap: var(--s-4);
+    }
+    h1 {
+        font-size: var(--fs-h1);
+    }
+</style>

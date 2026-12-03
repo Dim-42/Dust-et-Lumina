@@ -6,14 +6,50 @@ export const ui = {
     zh: {
         'site.name': '尘与辉光',
         'site.description': '尘与辉光档案库。',
+        'site.title': '尘·与·辉·光',
+        'site.subtitle': 'Dust·et·Lumina',
+
         'home.status': '档案库重建中',
         'home.legacy': '访问旧版档案',
+
+        'nav.label': '主导航',
+        'nav.records': '故事',
+        'nav.personnel': '档案',
+        'nav.factions': '势力',
+        'nav.atlas': '地理',
+        'nav.encyclopedia': '百科',
+        'nav.chronology': '历史',
+
+        'lang.label': '语言',
+
+        'section.wip': '本分区正在重建。',
+
+        'footer.motto': 'Dust et Lumina',
+        'footer.legacy': '旧版档案',
     },
     en: {
         'site.name': 'Dust et Lumina',
         'site.description': 'The Dust et Lumina archive.',
+        'site.title': 'Dust·et·Lumina',
+        'site.subtitle': '尘·与·辉·光',
+
         'home.status': 'Archive under reconstruction',
         'home.legacy': 'Access legacy archive',
+
+        'nav.label': 'Main navigation',
+        'nav.records': 'Records',
+        'nav.personnel': 'Personnel',
+        'nav.factions': 'Factions',
+        'nav.atlas': 'Atlas',
+        'nav.encyclopedia': 'Encyclopedia',
+        'nav.chronology': 'Chronology',
+
+        'lang.label': 'Language',
+
+        'section.wip': 'This section is being rebuilt.',
+
+        'footer.motto': 'Dust et Lumina',
+        'footer.legacy': 'Legacy archive',
     },
 } as const;
 

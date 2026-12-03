@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {langs, type Lang} from '../../i18n/config';
 import {useTranslations} from '../../i18n/ui';
-import {translatePath} from '../../i18n/path';
 
 export function getStaticPaths() {
     return langs.map((lang) => ({ params: { lang } }));
@@ -10,20 +9,16 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
-const other: Lang = lang === 'zh' ? 'en' : 'zh';
-const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
 ---
 
-<BaseLayout lang={lang} description="档案库重建中。Archive under reconstruction.">
+<BaseLayout lang={lang} overlayHeader>
     <section class="placeholder">
         <p class="label">TURRIS GRISEA<span class="sep">//</span>LOGIX ARCHIVE</p>
         <div class="title-block">
-            <h1>尘·与·辉·光</h1>
-            <p class="title-caps">Dust·et·Lumina</p>
+            <h1>{t('site.title')}</h1>
+            <p class="title-caps">{t('site.subtitle')}</p>
         </div>
         <p class="note">{t('home.status')}</p>
-        <!-- <a href={legacyUrl}>{t('home.legacy')} &gt;</a> -->
-        <a class="note" href={translatePath(Astro.url.pathname, other)}>{other === 'en' ? 'EN' : '中'}</a>
     </section>
 </BaseLayout>
 
@@ -41,5 +36,4 @@ const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
         gap: var(--s-2);
     }
     h1 { font-size: var(--fs-h1); }
-    a { justify-self: center; letter-spacing: 0.1em; }
 </style>

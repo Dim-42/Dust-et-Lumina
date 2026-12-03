@@ -1,0 +1,58 @@
+---
+// Two-button language switch. The current language is plain text,
+// the other one is a link to the same page in that language.
+import { htmlLang, languages, langs, type Lang } from '../i18n/config';
+import { translatePath } from '../i18n/path';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const short: Record<Lang, string> = { zh: '中', en: 'EN' };
+---
+
+<div class="lang-switch" role="group" aria-label={t('lang.label')}>
+    {langs.map((l) =>
+        l === lang ? (
+            <span class="on" aria-current="true">{short[l]}</span>
+        ) : (
+            <a
+                href={translatePath(Astro.url.pathname, l)}
+                hreflang={htmlLang[l]}
+                lang={htmlLang[l]}
+                title={languages[l]}
+            >
+                {short[l]}
+            </a>
+        )
+    )}
+</div>
+
+<style>
+    .lang-switch {
+        display: inline-flex;
+        border: 1px solid var(--line-strong);
+        font-family: var(--font-ui);
+        font-size: var(--fs-label);
+        letter-spacing: 0.08em;
+    }
+    .lang-switch > * {
+        padding: 4px 10px;
+        line-height: 1.4;
+    }
+    .on {
+        background: var(--fill-active);
+        color: var(--text-strong);
+    }
+    a {
+        color: var(--text-muted);
+        border-bottom: 0;          /* cancel the global link underline */
+    }
+    a:hover {
+        color: var(--text-strong);
+        background: var(--fill-hover);
+    }
+</style>

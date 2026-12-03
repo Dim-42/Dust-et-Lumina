@@ -85,11 +85,12 @@ a:hover { border-bottom-color: var(--link-underline-hover); }
     letter-spacing: var(--ls-label);
     text-transform: uppercase;
 }
-/* Flattened accent, closer to Nebula's proportions */
+
+/* Flattened accent*/
 .accent-flat {
     display: inline-block;          /* transform needs a block or inline-block box */
-    transform: scaleY(0.75);        /* 75% height; do not go below about 0.65 */
-    transform-origin: left bottom;  /* stay on the baseline */
+    line-height: 1;                 /* box = 1em, so 88% is exactly Orbitron's baseline */
+    transform-origin: left 88%;     /* squash towards the baseline, not the box bottom */
 }
 
 /* ---------- Accessibility helpers ---------- */

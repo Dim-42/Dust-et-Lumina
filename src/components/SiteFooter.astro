@@ -1,0 +1,146 @@
+---
+// Site footer: signature, section index, archive links, system readouts.
+import { sections } from '../config/sections';
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+import { url } from '../utils/url';
+import LangSwitch from './LangSwitch.astro';
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const build = new Date().toISOString().slice(0, 10).replaceAll('-', '.');  // date of this build
+const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
+---
+
+<footer class="site-footer">
+    <div class="cols">
+        <div class="signature">
+            <p class="label">TURRIS GRISEA<span class="sep">//</span>LOGIX ARCHIVE</p>
+            <!-- Placeholder: may become a small interactive element later -->
+            <p class="motto">{t('footer.motto')}</p>
+        </div>
+
+        <nav class="col" aria-label="INDEX">
+            <h2 class="label">INDEX</h2>
+            {sections.map((s) => (
+                <a class="indexed" href={url(`${lang}/${s.key}/`)}>
+                    <span class="no">{s.no}</span>{t(`nav.${s.key}`)}
+                </a>
+            ))}
+        </nav>
+
+        <div class="col">
+            <h2 class="label">ARCHIVE</h2>
+            <a href={legacyUrl}>{t('footer.legacy')}</a>
+        </div>
+
+        <div class="col system">
+            <h2 class="label">SYSTEM</h2>
+            <LangSwitch lang={lang} />
+            <p class="label">BUILD <span class="accent accent-flat">{build}</span></p>
+        </div>
+    </div>
+
+    <div class="bottom">
+        <span class="label">© DIMENSION 42ND<span class="sep">//</span>ALL RECORDS PROTECTED</span>
+        <span class="label">END OF TRANSMISSION <span class="end-mark">■</span></span>
+    </div>
+    <div class="ticks" aria-hidden="true"></div>
+</footer>
+
+<style>
+    .site-footer {
+        position: relative;
+        margin-top: var(--s-9);
+        padding: var(--s-8) var(--s-6) var(--s-5);
+        border-top: 1px solid var(--line-strong);
+    }
+    .site-footer::before {             /* the one cyan accent */
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: var(--s-6);
+        width: 120px;
+        height: 2px;
+        background: var(--signal);
+    }
+    .cols {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: var(--s-7);
+    }
+    .motto {
+        margin-top: var(--s-4);
+        max-width: 22em;
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        line-height: 1.6;
+        color: var(--text);
+    }
+    .motto:lang(en) {
+        font-style: italic;         /* Chinese has no real italic, so only English slants */
+    }
+    .col {
+        display: grid;
+        align-content: start;
+        justify-items: start;
+        gap: var(--s-2);
+    }
+    .col h2 {
+        margin-bottom: var(--s-2);
+        font-weight: 400;
+    }
+    .col a {
+        font-size: 0.9375rem;
+        color: var(--text);
+        border-bottom: 0;
+    }
+    .col a:hover {
+        color: var(--text-strong);
+    }
+    .col a.indexed {
+        display: grid;
+        grid-template-columns: 32px auto;  /* fixed column for the number, then the name */
+        align-items: baseline;
+    }
+    .no {
+        margin-right: var(--s-3);
+        font-family: var(--font-accent);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--text-faint);
+    }
+    .system .accent {
+        color: var(--text-strong);
+    }
+    .bottom {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-3) var(--s-5);
+        justify-content: space-between;
+        margin-top: var(--s-8);
+        padding-top: var(--s-4);
+        border-top: 1px solid var(--line);
+    }
+    .end-mark {
+        color: var(--signal);
+    }
+    .ticks {
+        height: 6px;
+        margin-top: var(--s-4);
+        background: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 12px);
+    }
+
+    @media (max-width: 860px) {
+        .cols {
+            grid-template-columns: 1fr 1fr;
+        }
+        .signature {
+            grid-column: 1 / -1;
+        }
+    }
+</style>
