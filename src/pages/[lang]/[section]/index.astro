@@ -7,9 +7,11 @@ import { sections, type SectionKey } from '../../../config/sections';
 import { useTranslations } from '../../../i18n/ui';
 
 export function getStaticPaths() {
-    // every language x every section: /zh/records/, /en/records/, ...
+    // records has its own pages in src/pages/[lang]/records/, so it is left out here
     return langs.flatMap((lang) =>
-        sections.map((s) => ({ params: { lang, section: s.key }, props: { no: s.no } }))
+        sections
+            .filter((s) => s.key !== 'records')
+            .map((s) => ({ params: { lang, section: s.key }, props: { no: s.no } }))
     );
 }
 

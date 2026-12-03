@@ -24,8 +24,16 @@ export const ui = {
 
         'section.wip': '本分区正在重建。',
 
+        'records.empty': '暂无记录。',
+        'records.untranslated': '仅英文',
+        'record.prev': '上一篇',
+        'record.next': '下一篇',
+        'record.index': '返回目录',
+        'record.pager': '记录翻页',
+        'record.untranslated': '本篇暂无中文译本，以下为英文原文。',
+
         'footer.motto': 'Dust et Lumina',
-        'footer.legacy': '旧版档案',
+        'footer.legacy': '旧版档案',        
     },
     en: {
         'site.name': 'Dust et Lumina',
@@ -47,6 +55,14 @@ export const ui = {
         'lang.label': 'Language',
 
         'section.wip': 'This section is being rebuilt.',
+
+        'records.empty': 'No records yet.',
+        'records.untranslated': 'Chinese only',
+        'record.prev': 'Previous',
+        'record.next': 'Next',
+        'record.index': 'Back to index',
+        'record.pager': 'Record navigation',
+        'record.untranslated': 'This record has no English translation yet. The original Chinese text follows.',
 
         'footer.motto': 'Dust et Lumina',
         'footer.legacy': 'Legacy archive',

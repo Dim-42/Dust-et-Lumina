@@ -1,0 +1,160 @@
+---
+// Default reading layout: record header, prose body, previous / next.
+// Other layouts for special stories go next to this file and are added
+// to the layout table in src/pages/[lang]/records/[slug].astro.
+import BaseLayout from '../BaseLayout.astro';
+import '../../styles/prose.css';
+import { htmlLang, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import { url } from '../../utils/url';
+
+interface PagerLink {
+    href: string;
+    title: string;
+    lang: string;           // html lang of the title, which may differ from the page
+}
+
+interface Props {
+    lang: Lang;             // interface language, from the URL
+    contentLang: Lang;      // language the text is actually in
+    title: string;
+    no?: string;
+    date: string;           // already formatted, e.g. 2026.01.15
+    summary?: string;
+    prev?: PagerLink;
+    next?: PagerLink;
+}
+
+const { lang, contentLang, title, no, date, summary, prev, next } = Astro.props;
+const t = useTranslations(lang);
+const untranslated = contentLang !== lang;
+const textLang = htmlLang[contentLang];
+---
+
+<BaseLayout lang={lang} title={title} description={summary} current="records">
+    {untranslated && <meta slot="head" name="robots" content="noindex" />}
+
+    <article class="reading">
+        <header class="reading-head">
+            <p class="label">
+                RECORD{no && <> <span class="accent accent-flat">{no}</span></>}
+                <span class="sep">//</span><span class="accent accent-flat">{date}</span>
+            </p>
+            <h1 lang={textLang}>{title}</h1>
+            {summary && <p class="summary" lang={textLang}>{summary}</p>}
+        </header>
+
+        {untranslated && <p class="note notice">{t('record.untranslated')}</p>}
+
+        <div class="prose" lang={textLang}>
+            <slot />
+        </div>
+
+        <nav class="pager" aria-label={t('record.pager')}>
+            {prev ? (
+                <a class="prev" href={prev.href} rel="prev">
+                    <span class="label">{t('record.prev')}</span>
+                    <span class="pager-title" lang={prev.lang}>{prev.title}</span>
+                </a>
+            ) : <span />}
+            <a class="index label" href={url(`${lang}/records/`)}>{t('record.index')}</a>
+            {next ? (
+                <a class="next" href={next.href} rel="next">
+                    <span class="label">{t('record.next')}</span>
+                    <span class="pager-title" lang={next.lang}>{next.title}</span>
+                </a>
+            ) : <span />}
+        </nav>
+    </article>
+</BaseLayout>
+
+<style>
+    .reading {
+        width: 100%;
+        max-width: calc(var(--measure) + 2 * var(--s-6));
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+
+    /* ---------- Header ---------- */
+    .reading-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-3);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-7);
+        border-bottom: 1px solid var(--line);
+    }
+    .reading-head::after {             /* short cyan mark on the rule, like the footer */
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        color: var(--text-muted);
+    }
+    .notice {
+        margin-bottom: var(--s-6);
+        padding: var(--s-3) var(--s-4);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+
+    /* ---------- Previous / next ---------- */
+    .pager {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: start;
+        gap: var(--s-5);
+        margin-top: var(--s-9);
+        padding-top: var(--s-5);
+        border-top: 1px solid var(--line);
+    }
+    .pager a {
+        border-bottom: 0;
+    }
+    .prev,
+    .next {
+        display: grid;
+        gap: var(--s-1);
+    }
+    .next {
+        text-align: right;
+    }
+    .pager-title {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        color: var(--text);
+        transition: color 150ms ease;
+    }
+    .pager a:hover .pager-title,
+    .pager a.index:hover {
+        color: var(--text-strong);
+    }
+    .index {
+        padding-top: 2px;
+    }
+
+    @media (max-width: 700px) {
+        .reading {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+        .pager {
+            grid-template-columns: 1fr 1fr;
+        }
+        .index {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            justify-self: center;
+        }
+    }
+</style>

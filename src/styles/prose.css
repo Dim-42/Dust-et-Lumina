@@ -1,0 +1,60 @@
+/* Prose: typography for long-form text rendered from Markdown.
+   Used inside any reading layout as <div class="prose">.
+   Global (not scoped) because Markdown output is not part of a component. */
+
+.prose {
+    line-height: var(--lh-reading);
+    color: var(--text);
+}
+
+/* Proximity spacing: one blank line between paragraphs,
+   more space above a heading than below it. */
+.prose > * + * { margin-top: 1.2em; }
+
+.prose h2 {
+    margin-top: 2.6em;
+    font-size: var(--fs-h2);
+    line-height: 1.3;
+}
+.prose h3 {
+    margin-top: 2.2em;
+    font-size: var(--fs-h3);
+    line-height: 1.4;
+}
+.prose h2 + *,
+.prose h3 + * { margin-top: 0.8em; }
+
+/* Chinese reads better justified; Latin keeps a ragged right edge */
+.prose:lang(zh-Hans) p { text-align: justify; }
+
+.prose strong { font-weight: 600; color: var(--text-strong); }
+
+/* Chinese has no real italic: emphasis dots under the characters instead */
+.prose em:lang(zh-Hans) {
+    font-style: normal;
+    text-emphasis: filled dot var(--text-muted);
+    text-emphasis-position: under right;
+}
+
+.prose blockquote {
+    padding-left: var(--s-5);
+    border-left: 1px solid var(--line-strong);
+    color: var(--text-muted);
+}
+
+/* Scene break: a short centred hairline */
+.prose hr {
+    width: 48px;
+    margin: 3em auto;
+    border: 0;
+    border-top: 1px solid var(--line-strong);
+}
+
+.prose ul,
+.prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 0.4em; }
+
+.prose code {
+    font-family: var(--font-ui);
+    font-size: 0.9em;
+}

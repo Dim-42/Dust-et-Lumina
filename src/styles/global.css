@@ -28,8 +28,9 @@ main { flex: 1; }
 /* ---------- Headings ---------- */
 h1, h2, h3, h4 { letter-spacing: var(--ls-heading); color: var(--text-strong); }
 h1, h2 {
-  font-family: var(--font-display);  /* serif for titles */
-  font-weight: 500;                  /* Cormorant is thin at 400 on dark backgrounds */
+    font-family: var(--font-display);  /* serif for titles */
+    font-weight: 500;                  /* Cormorant is thin at 400 on dark backgrounds */
+    font-variant-numeric: lining-nums; /* Cormorant defaults to old-style figures: 01 reads as "o1" */
 }
 h3, h4 { font-weight: 600; }         /* stay in the sans: they label sections inside text */
 
@@ -90,7 +91,21 @@ a:hover { border-bottom-color: var(--link-underline-hover); }
 .accent-flat {
     display: inline-block;          /* transform needs a block or inline-block box */
     line-height: 1;                 /* box = 1em, so 88% is exactly Orbitron's baseline */
+    transform: scaleY(0.75);
     transform-origin: left 88%;     /* squash towards the baseline, not the box bottom */
+}
+
+/* ---------- Mixed-script size balance ---------- */
+/* CJK glyphs fill 85-90% of the em box, Latin lowercase only 40-55% of it,
+   so equal font sizes look unequal when the two scripts sit side by side.
+   Components multiply their font size by this factor:
+       font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+   It is 1 everywhere, except on text whose lang differs from the page's. */
+html:lang(en) :lang(zh-Hans) {
+    --script-adjust: 0.88;      /* Chinese inside an English page: smaller */
+}
+html:lang(zh-Hans) :lang(en) {
+    --script-adjust: 1.1;       /* English display text inside a Chinese page: larger */
 }
 
 /* ---------- Accessibility helpers ---------- */

@@ -1,0 +1,143 @@
+---
+// Records index: every story, oldest first, in the current language.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { htmlLang, langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { useTranslations } from '../../../i18n/ui';
+import { url } from '../../../utils/url';
+import { getStories, pickEntry, splitId, formatDate } from '../../../utils/records';
+
+export function getStaticPaths() {
+    return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const no = sections.find((s) => s.key === 'records')!.no;
+
+const items = (await getStories()).map((story) => {
+    const entry = pickEntry(story, lang);
+    return {
+        href: url(`${lang}/records/${story.slug}/`),
+        data: entry.data,
+        textLang: htmlLang[splitId(entry.id).lang],
+        untranslated: !story.entries[lang],
+    };
+});
+---
+
+<BaseLayout lang={lang} title={t('nav.records')} current="records">
+    <section class="records">
+        <header class="records-head">
+            <p class="label">SECTION <span class="accent accent-flat">{no}</span><span class="sep">//</span>records</p>
+            <h1>{t('nav.records')}</h1>
+        </header>
+
+        {items.length === 0 ? (
+            <p class="note">{t('records.empty')}</p>
+        ) : (
+            <ol class="list">
+                {items.map((item) => (
+                    <li>
+                        <a href={item.href}>
+                            <span class="no accent">{item.data.no}</span>
+                            <span class="main">
+                                <span class="title" lang={item.textLang}>{item.data.title}</span>
+                                {item.data.summary && <span class="summary" lang={item.textLang}>{item.data.summary}</span>}
+                            </span>
+                            <span class="meta">
+                                <span class="accent accent-flat">{formatDate(item.data.date)}</span>
+                                {item.untranslated && <span class="label">{t('records.untranslated')}</span>}
+                            </span>
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        )}
+    </section>
+</BaseLayout>
+
+<style>
+    .records {
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+    .records-head {
+        display: grid;
+        gap: var(--s-3);
+        margin-bottom: var(--s-7);
+    }
+    h1 {
+        font-size: var(--fs-h1);
+    }
+
+    .list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 1px solid var(--line-strong);
+    }
+    .list li {
+        border-bottom: 1px solid var(--line);
+    }
+    .list a {
+        display: grid;
+        grid-template-columns: 96px 1fr auto;   /* number | title and summary | date */
+        align-items: baseline;
+        gap: var(--s-5);
+        padding: var(--s-5) var(--s-3);
+        border-bottom: 0;
+        color: var(--text);
+        transition: background-color 150ms ease;
+    }
+    .list a:hover {
+        background: var(--fill-hover);
+    }
+    .no {
+        font-size: var(--fs-label);
+        color: var(--text-muted);
+    }
+    .list a:hover .no {
+        color: var(--signal);
+    }
+    .main {
+        display: grid;
+        gap: var(--s-2);
+    }
+    .title {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        font-weight: 500;
+        font-variant-numeric: lining-nums;
+        line-height: 1.4;
+        color: var(--text-strong);
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.7;
+        color: var(--text-muted);
+    }
+    .meta {
+        display: grid;
+        justify-items: end;
+        gap: var(--s-2);
+        font-size: var(--fs-label);
+        color: var(--text-muted);
+    }
+
+    @media (max-width: 700px) {
+        .records {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+        .list a {
+            grid-template-columns: 1fr auto;
+            gap: var(--s-2) var(--s-4);
+        }
+        .main {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+    }
+</style>
