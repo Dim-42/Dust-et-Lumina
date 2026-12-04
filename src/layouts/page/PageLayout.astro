@@ -1,0 +1,113 @@
+---
+// Layout for standalone pages that belong to no section, e.g. About:
+// a label row, the title, and the Markdown body.
+import BaseLayout from '../BaseLayout.astro';
+import '../../styles/prose.css';
+import { htmlLang, langs, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+
+interface Props {
+    lang: Lang;                 // interface language, from the URL
+    contentLang: Lang;          // language the page is actually written in
+    code: string;               // the mono label, e.g. "ABOUT"
+    title: string;
+    subtitle?: string;          // the title in the other language
+    summary?: string;
+}
+
+const { lang, contentLang, code, title, subtitle, summary } = Astro.props;
+const t = useTranslations(lang);
+const untranslated = contentLang !== lang;
+const textLang = htmlLang[contentLang];
+const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];
+---
+
+<BaseLayout lang={lang} title={title} description={summary}>
+    {untranslated && <meta slot="head" name="robots" content="noindex" />}
+
+    <article class="page">
+        <header class="page-head">
+            <p class="label">{code}</p>
+            <div class="title-row">
+                <h1 lang={textLang}>{title}</h1>
+                {subtitle && <p class="subtitle" lang={subtitleLang}>{subtitle}</p>}
+            </div>
+            {summary && <p class="summary" lang={textLang}>{summary}</p>}
+        </header>
+
+        {untranslated && <p class="note notice">{t('page.untranslated')}</p>}
+
+        <div class="prose" lang={textLang}>
+            <slot />
+        </div>
+    </article>
+</BaseLayout>
+
+<style>
+    .page {
+        width: 100%;
+        max-width: calc(var(--measure) + 2 * var(--s-6));
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+    .page-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-3);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-7);
+        border-bottom: 1px solid var(--line);
+    }
+    .page-head::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: last baseline;
+        gap: var(--s-2) var(--s-6);
+    }
+    .subtitle {
+        margin-left: auto;
+        text-align: right;
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        color: var(--text-muted);
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        colar: var(--text-muted);
+    }
+    .notice {
+        margin-bottom: var(--s-6);
+        padding: var(--s-3) var(--s-4);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+
+    @media (max-width: 700px) {
+        .page {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+        .title-row {
+            display: grid;
+            gap: var(--s-3);
+        }
+        .subtitle {
+            margin-left: 0;
+            text-align: left;
+        }
+    }
+</style>

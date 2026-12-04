@@ -117,6 +117,19 @@ const gallery = defineCollection({
     }),
 });
 
+// ---------- Standalone pages ----------
+// Pages that are not part of a section, e.g. About. One folder per page:
+//     src/content/pages/<page>/zh.md, en.md
+// Each page also needs a route file, e.g. src/pages/[lang]/about.astro.
+const pages = defineCollection({
+    loader: glob({ pattern: '*/{zh,en}.md', base: './src/content/pages' }),
+    schema: z.object({
+        title: z.string(),
+        subtitle: z.string().optional(),              // the title in the other language
+        summary: z.string().optional(),               // used as the page description
+    }),
+});
+
 // ---------- Entity sections ----------
 // Personnel, factions, atlas and encyclopedia share one structure. Each has its
 // own folder, one folder per entry and one file per language:
@@ -160,4 +173,4 @@ const factions = entityCollection('factions');
 const atlas = entityCollection('atlas');
 const encyclopedia = entityCollection('encyclopedia');
 
-export const collections = { works, chapters, intel, gallery, personnel, factions, atlas, encyclopedia };
+export const collections = { works, chapters, intel, gallery, personnel, factions, atlas, encyclopedia, pages};

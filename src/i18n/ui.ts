@@ -94,7 +94,9 @@ export const ui = {
         'record.view': '阅读视图',
 
         'footer.motto': 'Dust et Lumina',
-        'footer.legacy': '旧版档案',        
+        'footer.about': '关于',
+
+        'page.untranslated': '本页暂无中文版本，以下为英文版本。',
     },
     en: {
         'site.name': 'Dust et Lumina',
@@ -184,7 +186,9 @@ export const ui = {
         'record.view': 'Reading view',
 
         'footer.motto': 'Dust et Lumina',
-        'footer.legacy': 'Legacy archive',
+        'footer.about': 'About',
+
+        'page.untranslated': 'This page has no English version yet. The Chinese version follows.',
     },
 } as const;
 

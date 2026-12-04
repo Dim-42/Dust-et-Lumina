@@ -1,0 +1,30 @@
+---
+// About page: /zh/about/, /en/about/. Linked from the footer, not a section.
+// The text lives in src/content/pages/about/zh.md and en.md.
+import { getCollection, render } from 'astro:content';
+import { langs, type Lang } from '../../i18n/config';
+import { groupVersions, pick, splitId } from '../../utils/versions';
+import PageLayout from '../../layouts/page/PageLayout.astro';
+
+export function getStaticPaths() {
+    return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const versions = groupVersions(await getCollection('pages')).get('about');
+if (!versions) throw new Error('[about] src/content/pages/about/ has no zh.md or en.md');
+
+const entry = pick(versions, lang);
+const { Content } = await render(entry);
+---
+
+<PageLayout
+    lang={lang}
+    contentLang={splitId(entry.id).lang}
+    code="ABOUT"
+    title={entry.data.title}
+    subtitle={entry.data.subtitle}
+    summary={entry.data.summary}
+>
+    <Content />
+</PageLayout>
