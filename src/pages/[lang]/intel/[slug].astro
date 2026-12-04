@@ -1,0 +1,46 @@
+---
+// One page per intel item and language: /zh/intel/<slug>/, /en/intel/<slug>/.
+// An item missing one language still gets a page in that language, which
+// shows the other language with a notice instead of a 404.
+import { render } from 'astro:content';
+import { langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { getIntel, intelIndexHref, type IntelItem } from '../../../utils/intel';
+import { pick, splitId } from '../../../utils/versions';
+import { resolveRefs, getBacklinks } from '../../../utils/refs';
+import IntelLayout from '../../../layouts/intel/IntelLayout.astro';
+
+export async function getStaticPaths() {
+    const items = await getIntel();
+    return langs.flatMap((lang) =>
+        items.map((item) => ({ params: { lang, slug: item.slug }, props: { item } }))
+    );
+}
+
+// Layout table: the item's `layout` field picks one of these.
+// Add a new layout in src/layouts/intel/, a line here, and the name to the
+// `layout` enum of the intel collection in src/content.config.ts.
+const layouts = {
+    default: IntelLayout,
+} as const;
+
+const lang = Astro.params.lang as Lang;
+const { item } = Astro.props as { item: IntelItem };
+
+const entry = pick(item.versions, lang);
+const { Content } = await render(entry);
+const Layout = layouts[entry.data.layout];
+const sectionNo = sections.find((s) => s.key === 'intel')!.no;
+---
+
+<Layout
+    lang={lang}
+    contentLang={splitId(entry.id).lang}
+    sectionNo={sectionNo}
+    data={entry.data}
+    indexHref={intelIndexHref(lang)}
+    related={await resolveRefs(entry.data.related, lang)}
+    backlinks={await getBacklinks(`intel/${item.slug}`, lang)}
+>
+    <Content />
+</Layout>

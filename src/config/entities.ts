@@ -23,5 +23,5 @@ export function isEntitySection(key: string): key is EntitySection {
 
 // Collections a cross-reference may point to, written "<collection>/<slug>"
 // in a `related` list, e.g. "personnel/celysia-darnell" or "records/embers-ablaze".
-export const refCollections = ['records', ...entityKeys] as const;
+export const refCollections = ['records', 'intel', ...entityKeys] as const;
 export type RefCollection = (typeof refCollections)[number];

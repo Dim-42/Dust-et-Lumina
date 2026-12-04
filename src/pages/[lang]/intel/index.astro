@@ -1,0 +1,156 @@
+---
+// Intel archive: every item as a card in a grid, sorted by serial number.
+// This is a first-pass "collection" view; it will be refined later.
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { useTranslations } from '../../../i18n/ui';
+import { getIntel, intelHref } from '../../../utils/intel';
+import { pick, textLang } from '../../../utils/versions';
+
+export function getStaticPaths() {
+    return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const no = sections.find((s) => s.key === 'intel')!.no;
+
+const items = (await getIntel()).map((item) => {
+    const entry = pick(item.versions, lang);
+    return {
+        href: intelHref(lang, item),
+        data: entry.data,
+        textLang: textLang(entry),
+        untranslated: !item.versions[lang],
+    };
+});
+---
+
+<BaseLayout lang={lang} title={t('nav.intel')} current="intel">
+    <section class="intel">
+        <header class="intel-head">
+            <p class="label">SECTION <span class="accent">{no}</span><span class="sep">//</span>intel</p>
+            <h1>{t('nav.intel')}</h1>
+            <p class="label">INDEXED<span class="sep">//</span><span class="accent">{items.length}</span></p>
+        </header>
+
+        {items.length === 0 ? (
+            <p class="note">{t('intel.empty')}</p>
+        ) : (
+            <ol class="grid">
+                {items.map((item) => (
+                    <li>
+                        <a class="card" href={item.href}>
+                            <span class="card-top label">
+                                <span class="accent serial">{item.data.serial ?? '—'}</span>
+                                <span>{t(`intel.kind.${item.data.kind}`)}</span>
+                            </span>
+                            {item.data.images[0] && (
+                                <Image class="thumb" src={item.data.images[0]} alt="" widths={[320, 640]} sizes="(max-width: 700px) 100vw, 300px" />
+                            )}
+                            <span class="title" lang={item.textLang}>{item.data.title}</span>
+                            {item.data.summary && <span class="summary" lang={item.textLang}>{item.data.summary}</span>}
+                            {item.untranslated && <span class="label tag">{t('records.untranslated')}</span>}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        )}
+    </section>
+</BaseLayout>
+
+<style>
+    .intel {
+        width: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+    .intel-head {
+        display: grid;
+        gap: var(--s-3);
+        margin-bottom: var(--s-7);
+    }
+    h1 {
+        font-size: var(--fs-h1);
+    }
+
+    /* ---------- Card grid ---------- */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: var(--s-4);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .card {
+        position: relative;
+        display: grid;
+        align-content: start;
+        gap: var(--s-3);
+        height: 100%;
+        padding: var(--s-4) var(--s-4) var(--s-5);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+        color: var(--text);
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .card::before {                 /* short cyan mark on the top edge, lit on hover */
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        width: 24px;
+        height: 1px;
+        background: var(--line-strong);
+        transition: background-color 150ms ease;
+    }
+    .card:hover {
+        border-color: var(--line-strong);
+        background: var(--fill-hover);
+    }
+    .card:hover::before {
+        background: var(--signal);
+    }
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--s-3);
+    }
+    .card:hover .serial {
+        color: var(--signal);
+    }
+    .thumb {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border: 1px solid var(--line);
+    }
+    .title {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        font-weight: 500;
+        font-variant-numeric: lining-nums;
+        line-height: 1.35;
+        color: var(--text-strong);
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.7;
+        color: var(--text-muted);
+    }
+    .tag {
+        color: var(--text-faint);
+    }
+
+    @media (max-width: 700px) {
+        .intel {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+    }
+</style>

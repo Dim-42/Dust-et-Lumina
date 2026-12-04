@@ -1,4 +1,4 @@
-// Cross-references between works and entities.
+// Cross-references between works, intel and entities.
 //
 // A reference is written "<collection>/<slug>" in a `related` list, e.g.
 // "personnel/celysia-darnell" or "records/embers-ablaze". This file
@@ -13,6 +13,7 @@ import { entityKeys, type RefCollection } from '../config/entities';
 import { getWorks, workHref } from './records';
 import { getEntities, entityHref } from './entities';
 import { pick, textLang, type Versions } from './versions';
+import { getIntel, intelHref } from './intel';
 
 // One item that can be referenced, with what a link to it needs.
 interface RefItem {
@@ -45,6 +46,16 @@ async function getIndex(): Promise<Map<string, RefItem>> {
             href: (lang) => workHref(lang, work),
         });
     }
+
+    for (const item of await getIntel()) {
+        index.set(`intel/${item.slug}`, {
+            ref: `intel/${item.slug}`,
+            collection: 'intel',
+            versions: item.versions,
+            href: (lang) => intelHref(lang, item),
+        });
+    }
+
     for (const section of entityKeys) {
         for (const entity of await getEntities(section)) {
             index.set(`${section}/${entity.slug}`, {
@@ -103,4 +114,4 @@ export function groupLinks(links: RefLink[]): { collection: RefCollection; links
         groups.get(link.collection)!.push(link);
     }
     return [...groups].map(([collection, links]) => ({ collection, links }));
-}
+}

@@ -209,8 +209,20 @@ const t = useTranslations(lang);
         transition-delay: 0ms, 150ms;  /* fade in after it has made room */
     }
 
-    /* ---------- Narrow screens: navigation moves into the menu ---------- */
-    @media (max-width: 860px) {
+    /* ---------- Medium screens: tighter spacing so seven sections still fit ---------- */
+    @media (max-width: 1180px) {
+        .site-header {
+            gap: var(--s-5);
+        }
+        .site-nav ul {
+            gap: var(--s-4);
+        }
+    }
+
+    /* ---------- Narrow screens: navigation moves into the menu ----------
+       The width is set by the English names, which are the longest. If a new
+       section makes the bar overflow, raise this number. */
+    @media (max-width: 1000px) {
         .site-nav {
             display: none;
         }

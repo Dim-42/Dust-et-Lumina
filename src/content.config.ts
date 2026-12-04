@@ -7,6 +7,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { recordGroups, workForms, workStatuses } from './config/records';
 import { entitySections, refCollections, type EntitySection } from './config/entities';
+import { intelKinds} from './config/intel';
 
 // ---------- Shared fields ----------
 
@@ -68,6 +69,30 @@ const chapters = defineCollection({
     }),
 });
 
+// ---------- Intel ----------
+// The intel archive: small in-world pieces (reports, excerpts, transcripts,
+// messages, objects), collected like items in a game. One folder per item:
+//     src/content/intel/<slug>/zh.md
+//     src/content/intel/<slug>/en.md
+// The body is the text of the piece itself, or the description of an object.
+const intel = defineCollection({
+    loader: glob({ pattern: '*/{zh,en}.md', base: './src/content/intel' }),
+    schema: ({ image }) => z.object({
+        title: z.string(),
+        subtitle: z.string().optional(),              // the title in the other language, shown smaller
+        summary: z.string().optional(),               // one line for the list page
+        kind: z.enum(intelKinds),                     // src/config/intel.ts
+        serial: z.string().optional(),                // archive number, e.g. "INT-0042"; also the sort key
+        inWorldDate: z.string().optional(),           // shown as written, e.g. "1531-11-25 A.U."
+        source: z.string().optional(),                // in-world author, issuer or origin
+        access: z.string().optional(),                // display-only clearance label, no real gating
+        images: z.array(image()).default([]),         // photos, scans: "@images/intel/<slug>.jpg"
+        related,                                      // e.g. ["personnel/celysia-darnell"]
+        layout: z.enum(['default']).default('default'),   // detail layout, see [slug].astro
+        draft: z.boolean().default(false),
+    }),
+});
+
 // ---------- Entity sections ----------
 // Personnel, factions, atlas and encyclopedia share one structure. Each has its
 // own folder, one folder per entry and one file per language:
@@ -111,4 +136,4 @@ const factions = entityCollection('factions');
 const atlas = entityCollection('atlas');
 const encyclopedia = entityCollection('encyclopedia');
 
-export const collections = { works, chapters, personnel, factions, atlas, encyclopedia };
+export const collections = { works, chapters, personnel, factions, intel, atlas, encyclopedia };
