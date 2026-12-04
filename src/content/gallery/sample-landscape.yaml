@@ -1,0 +1,14 @@
+# A gallery entry: one YAML file per image. The image lives in the central
+# library; `title` and `caption` hold both languages.
+image: "@images/gallery/sample-landscape.png"
+title:
+    zh: 样例风景
+    en: Sample Landscape
+caption:
+    zh: 横幅插图的样例，演示图集瀑布流里宽图的显示，以及说明文字和相关条目。
+    en: A sample wide illustration, showing a landscape image in the gallery, with a caption and related entries.
+kind: illustration
+date: 2026-11-19
+related:
+    - records/sample-serial
+    - atlas/sample-place-a

@@ -1,0 +1,9 @@
+# The same image as the intel item INT-0003: the gallery only points to it.
+image: "@images/intel/sample-item.png"
+title:
+    zh: 样例物件照片
+    en: Sample Item Photo
+kind: concept
+date: 2026-09-15
+related:
+    - intel/sample-item

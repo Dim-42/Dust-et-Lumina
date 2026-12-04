@@ -1,0 +1,8 @@
+# Only a Chinese title: the English pages show the Chinese title instead.
+image: "@images/gallery/sample-portrait.png"
+title:
+    zh: 样例人物 A 立绘
+kind: portrait
+date: 2026-10-02
+related:
+    - personnel/sample-person-a

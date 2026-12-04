@@ -1,7 +1,5 @@
 ---
-// Landing page of every section except records and intel (which have their own folders):
-//     entity sections (src/config/entities.ts) -> list of entries
-//     other sections (for now: chronology)     -> temporary "being rebuilt" page
+// Landing page of every default section
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import EntityListLayout from '../../../layouts/entity/EntityListLayout.astro';
 import { langs, type Lang } from '../../../i18n/config';
@@ -12,7 +10,7 @@ import { getEntities, type Entity } from '../../../utils/entities';
 
 export async function getStaticPaths() {
     // Sections with their own folder in src/pages/[lang]/ are left out here.
-    const ownFolders: string[] = ['records', 'intel'];
+    const ownFolders: string[] = ['records', 'intel', 'gallery'];
     const paths = [];
     for (const s of sections.filter((s) => !ownFolders.includes(s.key))) {
         const entities = isEntitySection(s.key) ? await getEntities(s.key) : undefined;
@@ -62,4 +60,4 @@ const ListLayout = listLayouts[section] ?? listLayouts.default;
     h1 {
         font-size: var(--fs-h1);
     }
-</style>
+</style>

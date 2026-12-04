@@ -8,6 +8,7 @@ import { z } from 'astro/zod';
 import { recordGroups, workForms, workStatuses } from './config/records';
 import { entitySections, refCollections, type EntitySection } from './config/entities';
 import { intelKinds} from './config/intel';
+import { galleryKinds } from './config/gallery';
 
 // ---------- Shared fields ----------
 
@@ -93,6 +94,29 @@ const intel = defineCollection({
     }),
 });
 
+// ---------- Gallery ----------
+// One YAML file per image that appears in the gallery:
+//     src/content/gallery/<slug>.yaml
+// The image itself lives in the central library (src/assets/images/) and may
+// also be used elsewhere, e.g. as a chapter illustration. Short text fields
+// hold both languages: `title: { zh: 前景, en: Foreground }`.
+const bilingual = z
+    .object({ zh: z.string().optional(), en: z.string().optional() })
+    .refine((value) => value.zh || value.en, { message: 'write at least one of zh / en' });
+
+const gallery = defineCollection({
+    loader: glob({ pattern: '*.yaml', base: './src/content/gallery' }),
+    schema: ({ image }) => z.object({
+        image: image(),                               // "@images/gallery/<slug>.jpg" or any image in the library
+        title: bilingual,
+        caption: bilingual.optional(),                // a sentence or two under the image
+        kind: z.enum(galleryKinds),                   // src/config/gallery.ts
+        date: z.coerce.date(),                        // when it was made; newest first in the gallery
+        related,                                      // e.g. ["records/embers-ablaze", "personnel/celysia-darnell"]
+        draft: z.boolean().default(false),
+    }),
+});
+
 // ---------- Entity sections ----------
 // Personnel, factions, atlas and encyclopedia share one structure. Each has its
 // own folder, one folder per entry and one file per language:
@@ -136,4 +160,4 @@ const factions = entityCollection('factions');
 const atlas = entityCollection('atlas');
 const encyclopedia = entityCollection('encyclopedia');
 
-export const collections = { works, chapters, personnel, factions, intel, atlas, encyclopedia };
+export const collections = { works, chapters, intel, gallery, personnel, factions, atlas, encyclopedia };

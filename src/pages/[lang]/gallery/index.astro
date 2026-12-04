@@ -1,0 +1,118 @@
+---
+// Gallery: every image as a tile in a masonry grid (images keep their own
+// proportions), newest first. Each tile opens the image's own page.
+import { Image } from 'astro:assets';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { useTranslations } from '../../../i18n/ui';
+import { getGallery, galleryHref, localize } from '../../../utils/gallery';
+import { formatDate } from '../../../utils/records';
+
+export function getStaticPaths() {
+    return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const no = sections.find((s) => s.key === 'gallery')!.no;
+
+const items = (await getGallery()).map((item) => ({
+    href: galleryHref(lang, item),
+    image: item.data.image,
+    title: localize(item.data.title, lang),
+    kind: t(`gallery.kind.${item.data.kind}`),
+    date: formatDate(item.data.date),
+}));
+---
+
+<BaseLayout lang={lang} title={t('nav.gallery')} current="gallery">
+    <section class="gallery">
+        <header class="gallery-head">
+            <p class="label">SECTION <span class="accent">{no}</span><span class="sep">//</span>gallery</p>
+            <h1>{t('nav.gallery')}</h1>
+            <p class="label">INDEXED<span class="sep">//</span><span class="accent">{items.length}</span></p>
+        </header>
+
+        {items.length === 0 ? (
+            <p class="note">{t('gallery.empty')}</p>
+        ) : (
+            <ol class="masonry">
+                {items.map((item) => (
+                    <li>
+                        <a class="tile" href={item.href}>
+                            <Image src={item.image} alt={item.title.text} widths={[360, 720]} sizes="(max-width: 700px) 100vw, 360px" />
+                            <span class="tile-meta label">
+                                <span>{item.kind}</span>
+                                <span class="accent">{item.date}</span>
+                            </span>
+                            <span class="title" lang={item.title.lang}>{item.title.text}</span>
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        )}
+    </section>
+</BaseLayout>
+
+<style>
+    .gallery {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+    .gallery-head {
+        display: grid;
+        gap: var(--s-3);
+        margin-bottom: var(--s-7);
+    }
+    h1 {
+        font-size: var(--fs-h1);
+    }
+
+    /* ---------- Masonry: CSS columns, so every image keeps its proportions ---------- */
+    .masonry {
+        columns: 3 300px;           /* up to 3 columns, none narrower than 300px */
+        column-gap: var(--s-5);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .masonry li {
+        break-inside: avoid;        /* never split a tile across two columns */
+        margin-bottom: var(--s-6);
+    }
+    .tile {
+        display: grid;
+        gap: var(--s-2);
+        border-bottom: 0;
+        color: var(--text);
+    }
+    .tile :global(img) {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        transition: border-color 150ms ease, opacity 150ms ease;
+    }
+    .tile:hover :global(img) {
+        border-color: var(--signal);
+    }
+    .tile-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--s-3);
+        margin-top: var(--s-1);
+    }
+    .title {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        color: var(--text-strong);
+    }
+
+    @media (max-width: 700px) {
+        .gallery {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+    }
+</style>

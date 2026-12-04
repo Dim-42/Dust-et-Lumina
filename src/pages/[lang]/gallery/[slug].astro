@@ -1,0 +1,28 @@
+---
+// One page per gallery image and language: /zh/gallery/<slug>/, /en/gallery/<slug>/.
+import { langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { getGallery, galleryIndexHref, type GalleryItem } from '../../../utils/gallery';
+import { resolveRefs, getBacklinks } from '../../../utils/refs';
+import GalleryLayout from '../../../layouts/gallery/GalleryLayout.astro';
+
+export async function getStaticPaths() {
+    const items = await getGallery();
+    return langs.flatMap((lang) =>
+        items.map((item) => ({ params: { lang, slug: item.slug }, props: { item } }))
+    );
+}
+
+const lang = Astro.params.lang as Lang;
+const { item } = Astro.props as { item: GalleryItem };
+const sectionNo = sections.find((s) => s.key === 'gallery')!.no;
+---
+
+<GalleryLayout
+    lang={lang}
+    sectionNo={sectionNo}
+    data={item.data}
+    indexHref={galleryIndexHref(lang)}
+    related={await resolveRefs(item.data.related, lang)}
+    backlinks={await getBacklinks(`gallery/${item.slug}`, lang)}
+/>

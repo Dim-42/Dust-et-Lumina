@@ -62,6 +62,14 @@ export const ui = {
         'intel.kind.message': '通讯',
         'intel.kind.item': '物件',
 
+        'gallery.empty': '暂无图片。',
+        'gallery.back': 'Back to gallery',
+        'gallery.kind.illustration': '插图',
+        'gallery.kind.concept': '设定图',
+        'gallery.kind.portrait': '立绘',
+        'gallery.kind.cover': '封面',
+        'gallery.kind.comic': '漫画',
+
         'entity.empty': '暂无条目。',
         'entity.untranslated': '本条目暂无中文译本，以下为英文原文。',
         'entity.uncategorised': '其他',
@@ -143,6 +151,14 @@ export const ui = {
         'work.status.upcoming': 'Upcoming',
         'work.empty': 'No chapters published yet.',
         'work.back': 'Back to records',
+
+        'gallery.empty': 'No images yet.',
+        'gallery.back': 'Back to gallery',
+        'gallery.kind.illustration': 'Illustration',
+        'gallery.kind.concept': 'Concept art',
+        'gallery.kind.portrait': 'Portrait',
+        'gallery.kind.cover': 'Cover',
+        'gallery.kind.comic': 'Comic',
 
         'entity.empty': 'No entries yet.',
         'entity.untranslated': 'This entry has no English translation yet. The original Chinese text follows.',

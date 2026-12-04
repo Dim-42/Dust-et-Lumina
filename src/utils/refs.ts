@@ -1,4 +1,4 @@
-// Cross-references between works, intel and entities.
+// Cross-references between works, intel, gallery entries and entities.
 //
 // A reference is written "<collection>/<slug>" in a `related` list, e.g.
 // "personnel/celysia-darnell" or "records/embers-ablaze". This file
@@ -14,6 +14,7 @@ import { getWorks, workHref } from './records';
 import { getEntities, entityHref } from './entities';
 import { pick, textLang, type Versions } from './versions';
 import { getIntel, intelHref } from './intel';
+import { getGallery, galleryHref } from './gallery';
 
 // One item that can be referenced, with what a link to it needs.
 interface RefItem {
@@ -21,6 +22,7 @@ interface RefItem {
     collection: RefCollection;
     versions: Versions<{ id: string; data: { title: string; related: string[] } }>;
     href: (lang: Lang) => string;
+    file?: string;                                  // source file for error messages, when it is not <id>.md
 }
 
 // A resolved reference, ready to render as a link.
@@ -56,6 +58,16 @@ async function getIndex(): Promise<Map<string, RefItem>> {
         });
     }
 
+    for (const item of await getGallery()) {
+        index.set(`gallery/${item.slug}`, {
+            ref: `gallery/${item.slug}`,
+            collection: 'gallery',
+            versions: item.versions,
+            href: (lang) => galleryHref(lang, item),
+            file: `src/content/gallery/${item.slug}.yaml`,
+        });
+    }
+
     for (const section of entityKeys) {
         for (const entity of await getEntities(section)) {
             index.set(`${section}/${entity.slug}`, {
@@ -70,7 +82,7 @@ async function getIndex(): Promise<Map<string, RefItem>> {
     // Every reference in every language version must point to an existing item.
     for (const item of index.values()) {
         for (const entry of Object.values(item.versions)) {
-            const file = `src/content/${item.collection}/${entry!.id}.md`;
+            const file = item.file ?? `src/content/${item.collection}/${entry!.id}.md`;
             for (const ref of entry!.data.related) {
                 if (ref === item.ref) {
                     throw new Error(`[refs] ${file}: "${ref}" refers to itself`);
@@ -114,4 +126,4 @@ export function groupLinks(links: RefLink[]): { collection: RefCollection; links
         groups.get(link.collection)!.push(link);
     }
     return [...groups].map(([collection, links]) => ({ collection, links }));
-}
+}

@@ -1,0 +1,150 @@
+---
+// Detail page of one gallery image: label row, title (other language on the
+// right), the image as large as the page allows, caption, related entries.
+import { Image } from 'astro:assets';
+import BaseLayout from '../BaseLayout.astro';
+import { langs, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import { localize, type GalleryEntry } from '../../utils/gallery';
+import { formatDate } from '../../utils/records';
+import type { RefLink } from '../../utils/refs';
+import RefPanel from '../../components/RefPanel.astro';
+
+interface Props {
+    lang: Lang;                 // interface language, from the URL
+    sectionNo: string;          // the section's number from src/config/sections.ts
+    data: GalleryEntry['data'];
+    indexHref: string;          // the gallery page, for the back link
+    related: RefLink[];
+    backlinks: RefLink[];
+}
+
+const { lang, sectionNo, data, indexHref, related, backlinks } = Astro.props;
+const t = useTranslations(lang);
+const title = localize(data.title, lang);
+const caption = data.caption && localize(data.caption, lang);
+// Subtitle: the title in the other language, when it exists and differs.
+const other = langs.find((l) => l !== lang)!;
+const subtitle = data.title[other] && title.translated ? localize(data.title, other) : undefined;
+---
+
+<BaseLayout lang={lang} title={title.text} description={caption?.text} current="gallery">
+    <article class="gallery-item">
+        <header class="gallery-head">
+            <p class="label">
+                gallery <span class="accent">{sectionNo}</span>
+                <span class="sep">//</span>{t(`gallery.kind.${data.kind}`)}
+                <span class="sep">//</span><span class="accent">{formatDate(data.date)}</span>
+            </p>
+            <div class="title-row">
+                <h1 lang={title.lang}>{title.text}</h1>
+                {subtitle && <p class="subtitle" lang={subtitle.lang}>{subtitle.text}</p>}
+            </div>
+        </header>
+
+        <figure>
+            <Image
+                src={data.image}
+                alt={title.text}
+                widths={[640, 1200, 2000]}
+                sizes="(max-width: 1260px) 100vw, 1200px"
+                loading="eager"
+            />
+            {caption && <figcaption lang={caption.lang}>{caption.text}</figcaption>}
+        </figure>
+
+        <RefPanel lang={lang} related={related} backlinks={backlinks} />
+
+        <p class="back"><a class="label" href={indexHref}>{t('gallery.back')}</a></p>
+    </article>
+</BaseLayout>
+
+<style>
+    .gallery-item {
+        width: 100%;
+        max-width: calc(1200px + 2 * var(--s-6));
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+
+    /* ---------- Header (same shape as the entity and intel pages) ---------- */
+    .gallery-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-3);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-7);
+        border-bottom: 1px solid var(--line);
+    }
+    .gallery-head::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: last baseline;
+        gap: var(--s-2) var(--s-6);
+    }
+    .subtitle {
+        margin-left: auto;
+        text-align: right;
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        color: var(--text-muted);
+    }
+
+    /* ---------- Image: never taller than the screen, centred ---------- */
+    figure {
+        margin: 0;
+        display: grid;
+        justify-items: center;
+        gap: var(--s-4);
+    }
+    figure :global(img) {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: calc(100vh - 160px);   /* the whole image fits on screen under the header */
+        border: 1px solid var(--line);
+    }
+    figcaption {
+        justify-self: stretch;
+        max-width: var(--measure);
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        color: var(--text-muted);
+    }
+
+    .back {
+        margin-top: var(--s-8);
+    }
+    .back a {
+        border-bottom: 0;
+    }
+
+    @media (max-width: 700px) {
+        .gallery-item {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+        .title-row {
+            display: grid;
+            gap: var(--s-3);
+        }
+        .subtitle {
+            margin-left: 0;
+            text-align: left;
+        }
+    }
+</style>
