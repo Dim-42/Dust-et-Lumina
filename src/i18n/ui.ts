@@ -2,6 +2,9 @@ import { defaultLang, type Lang } from './config';
 
 // Interface strings: short, fixed text that is not content.
 // Every key must exist in zh; en may leave a key out and fall back to zh.
+// Wayfinding and status labels (*.back, record.prev / next / index,
+// work.status.*) are English in both languages on purpose, like the other
+// mono labels; only their meaning is shared.
 export const ui = {
     zh: {
         'site.name': '尘与辉光',
@@ -13,15 +16,15 @@ export const ui = {
         'home.legacy': '访问旧版档案',
 
         'nav.label': '主导航',
-        'nav.records': '故事',
+        'nav.records': '记录',
         'nav.personnel': '档案',
         'nav.factions': '势力',
-        'nav.intel': '情报库',
+        'nav.intel': '情报',
         'nav.atlas': '地理',
         'nav.encyclopedia': '百科',
         'nav.chronology': '历史',
 
-        'nav.records.desc': '阅读主线故事与片段记录',
+        'nav.records.desc': '阅读故事与片段',
         'nav.personnel.desc': '人物档案与履历',
         'nav.factions.desc': '组织、机构与阵营',
         'nav.intel.desc': '记录与收集',
@@ -39,17 +42,17 @@ export const ui = {
         'records.empty': '暂无记录。',
         'records.untranslated': '仅英文',
         'records.group.story': '正篇',
-        'records.group.au': '故事外',
+        'records.group.au': 'AU',
 
-        'work.status.ongoing': '连载中',
-        'work.status.complete': '已完结',
-        'work.status.upcoming': '即将公开',
+        'work.status.ongoing': 'Ongoing',
+        'work.status.complete': 'Complete',
+        'work.status.upcoming': 'Upcoming',
         'work.empty': '尚无已公开的章节。',
-        'work.back': '返回故事列表',
+        'work.back': 'Back to records',
 
         'intel.empty': '暂无情报。',
         'intel.untranslated': '本条情报暂无中文译本，以下为英文原文。',
-        'intel.back': '返回情报库',
+        'intel.back': 'Back to intel',
         'intel.kind.report': '报告',
         'intel.kind.excerpt': '摘录',
         'intel.kind.transcript': '记录',
@@ -57,11 +60,9 @@ export const ui = {
         'intel.kind.item': '物件',
 
         'entity.empty': '暂无条目。',
-        'entity.related': '相关条目',
-        'entity.backlinks': '被引用',
         'entity.untranslated': '本条目暂无中文译本，以下为英文原文。',
         'entity.uncategorised': '其他',
-        'entity.back': '返回列表',
+        'entity.back': 'Back to list',
 
         'category.personnel.core': '核心成员',
         'category.personnel.associate': '关联人物',
@@ -71,9 +72,9 @@ export const ui = {
         'category.encyclopedia.standards': '标准化',
         'category.encyclopedia.technology': '科学技术',
 
-        'record.prev': '上一章',
-        'record.next': '下一章',
-        'record.index': '返回目录',
+        'record.prev': 'Previous chapter',
+        'record.next': 'Next chapter',
+        'record.index': 'Back to index',
         'record.pager': '记录翻页',
         'record.untranslated': '本篇暂无中文译本，以下为英文原文。',
         'record.parallel': '双语对照',
@@ -128,8 +129,8 @@ export const ui = {
 
         'records.empty': 'No records yet.',
         'records.untranslated': 'Chinese only',
-        'records.group.story': 'Stories',
-        'records.group.au': 'Outside the story',
+        'records.group.story': 'Canon',
+        'records.group.au': 'Alternative Universe',
 
         'work.status.ongoing': 'Ongoing',
         'work.status.complete': 'Complete',
@@ -138,8 +139,6 @@ export const ui = {
         'work.back': 'Back to records',
 
         'entity.empty': 'No entries yet.',
-        'entity.related': 'Related',
-        'entity.backlinks': 'Referenced in',
         'entity.untranslated': 'This entry has no English translation yet. The original Chinese text follows.',
         'entity.uncategorised': 'Other',
         'entity.back': 'Back to list',
