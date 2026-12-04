@@ -11,7 +11,7 @@ import type { EntitySection } from '../../config/entities';
 import type { EntityEntry } from '../../utils/entities';
 import type { RefLink } from '../../utils/refs';
 import FactCard from '../../components/FactCard.astro';
-import RefList from '../../components/RefList.astro';
+import RefPanel from '../../components/RefPanel.astro';
 
 interface Props {
     lang: Lang;                 // interface language, from the URL
@@ -57,8 +57,7 @@ const categoryLabel = data.category ? t(`category.${section}.${data.category}` a
             <slot />
         </div>
 
-        <RefList lang={lang} code="RELATED" heading={t('entity.related')} links={related} />
-        <RefList lang={lang} code="REFERENCED IN" heading={t('entity.backlinks')} links={backlinks} />
+        <RefPanel lang={lang} related={related} backlinks={backlinks} />
 
         <p class="back"><a class="label" href={sectionHref}>{t('entity.back')}</a></p>
     </article>

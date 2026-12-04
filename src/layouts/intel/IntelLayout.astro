@@ -11,7 +11,7 @@ import { htmlLang, langs, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/ui';
 import type { IntelEntry } from '../../utils/intel';
 import type { RefLink } from '../../utils/refs';
-import RefList from '../../components/RefList.astro';
+import RefPanel from '../../components/RefPanel.astro';
 
 interface Props {
     lang: Lang;                 // interface language, from the URL
@@ -69,8 +69,7 @@ const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];   // subti
             <slot />
         </div>
 
-        <RefList lang={lang} code="RELATED" heading={t('entity.related')} links={related} />
-        <RefList lang={lang} code="REFERENCED IN" heading={t('entity.backlinks')} links={backlinks} />
+        <RefPanel lang={lang} related={related} backlinks={backlinks} />
 
         <p class="back"><a class="label" href={indexHref}>{t('intel.back')}</a></p>
     </article>
@@ -181,4 +180,4 @@ const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];   // subti
             text-align: left;
         }
     }
-</style>
+</style>

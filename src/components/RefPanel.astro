@@ -1,0 +1,45 @@
+---
+// The cross-reference block at the bottom of a detail page: "Related" and
+// "Referenced in" side by side on wide screens, stacked on narrow ones.
+// Used by the entity and intel layouts, so its look is defined in one place.
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+import type { RefLink } from '../utils/refs';
+import RefList from './RefList.astro';
+
+interface Props {
+    lang: Lang;
+    related: RefLink[];         // the entry's own `related` list, resolved
+    backlinks: RefLink[];       // entries and works that mention this one
+}
+
+const { lang, related, backlinks } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{(related.length > 0 || backlinks.length > 0) && (
+    <div class="ref-panel">
+        <RefList lang={lang} code="RELATED" heading={t('entity.related')} links={related} />
+        <RefList lang={lang} code="REFERENCED IN" heading={t('entity.backlinks')} links={backlinks} />
+    </div>
+)}
+
+<style>
+    /* Two fixed columns: "Related" always on the left, "Referenced in" on the
+       right, even when one of them is empty, so they stay in the same place
+       from page to page. */
+    .ref-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--s-6) var(--s-7);
+        margin-top: var(--s-8);
+        padding-top: var(--s-5);
+        border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 700px) {
+        .ref-panel {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
