@@ -1,0 +1,54 @@
+---
+// One page per entity entry and language: /zh/personnel/<slug>/, /en/atlas/<slug>/ ...
+// Built for every entity section in src/config/entities.ts. An entry missing
+// one language still gets a page in that language, which shows the other
+// language with a notice instead of a 404.
+import { render } from 'astro:content';
+import { langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { entityKeys } from '../../../config/entities';
+import { getEntities, sectionHref, type Entity } from '../../../utils/entities';
+import { pick, splitId } from '../../../utils/versions';
+import { resolveRefs, getBacklinks } from '../../../utils/refs';
+import EntityLayout from '../../../layouts/entity/EntityLayout.astro';
+
+export async function getStaticPaths() {
+    const paths = [];
+    for (const section of entityKeys) {
+        for (const entity of await getEntities(section)) {
+            for (const lang of langs) {
+                paths.push({ params: { lang, section, slug: entity.slug }, props: { entity } });
+            }
+        }
+    }
+    return paths;
+}
+
+// Layout table: which detail layout each entity section uses.
+// A section not listed here uses `default`. To give one section its own look,
+// add a layout in src/layouts/entity/ and a line here, e.g. `personnel: PersonnelLayout`.
+const layouts: Record<string, typeof EntityLayout> = {
+    default: EntityLayout,
+};
+
+const lang = Astro.params.lang as Lang;
+const { entity } = Astro.props as { entity: Entity };
+
+const entry = pick(entity.versions, lang);
+const { Content } = await render(entry);
+const Layout = layouts[entity.section] ?? layouts.default;
+const sectionNo = sections.find((s) => s.key === entity.section)!.no;
+---
+
+<Layout
+    lang={lang}
+    contentLang={splitId(entry.id).lang}
+    section={entity.section}
+    sectionNo={sectionNo}
+    data={entry.data}
+    sectionHref={sectionHref(lang, entity.section)}
+    related={await resolveRefs(entry.data.related, lang)}
+    backlinks={await getBacklinks(`${entity.section}/${entity.slug}`, lang)}
+>
+    <Content />
+</Layout>

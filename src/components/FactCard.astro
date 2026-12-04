@@ -1,0 +1,88 @@
+---
+// Info card at the top of an entity page: optional portrait and the
+// label / value list from the entry's `facts` field.
+// Shared by every entity layout, so its look is defined in one place.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+    facts: { label: string; value: string }[];
+    portrait?: ImageMetadata;
+    alt?: string;               // portrait description; empty for a decorative image
+    lang: string;               // html lang of the facts (the entry's language)
+}
+
+const { facts, portrait, alt = '', lang } = Astro.props;
+---
+
+{(facts.length > 0 || portrait) && (
+    <aside class:list={['fact-card', { 'has-portrait': portrait }]} lang={lang}>
+        {portrait && (
+            <Image class="portrait" src={portrait} alt={alt} widths={[240, 480]} sizes="240px" />
+        )}
+        {facts.length > 0 && (
+            <dl class="facts">
+                {facts.map((fact) => (
+                    <div class="fact">
+                        <dt class="label">{fact.label}</dt>
+                        <dd>{fact.value}</dd>
+                    </div>
+                ))}
+            </dl>
+        )}
+    </aside>
+)}
+
+<style>
+    .fact-card {
+        display: grid;
+        gap: var(--s-5);
+        margin-bottom: var(--s-7);
+        padding: var(--s-5);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+    .fact-card.has-portrait {
+        grid-template-columns: 160px 1fr;
+        align-items: start;
+    }
+    .portrait {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+    }
+    .facts {
+        display: grid;
+        gap: var(--s-3);
+        margin: 0;
+    }
+    .fact {
+        display: grid;
+        grid-template-columns: 120px 1fr;   /* label | value */
+        align-items: baseline;
+        gap: var(--s-4);
+    }
+    dt {
+        color: var(--text-muted);
+    }
+    dd {
+        margin: 0;
+        font-size: var(--fs-small);
+        line-height: 1.7;
+        color: var(--text);
+    }
+
+    @media (max-width: 700px) {
+        .fact-card.has-portrait {
+            grid-template-columns: 1fr;
+        }
+        .portrait {
+            max-width: 200px;
+        }
+        .fact {
+            grid-template-columns: 1fr;
+            gap: var(--s-1);
+        }
+    }
+</style>

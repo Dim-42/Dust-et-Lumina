@@ -6,6 +6,17 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { recordGroups, workForms, workStatuses } from './config/records';
+import { entitySections, refCollections, type EntitySection } from './config/entities';
+
+// ---------- Shared fields ----------
+
+// Cross-references: "<collection>/<slug>", e.g. "personnel/celysia-darnell".
+// The format is checked here; that the target exists is checked when the
+// site is built (src/utils/refs.ts), because a schema cannot see other files.
+const refPattern = new RegExp(`^(${refCollections.join('|')})/[a-z0-9][a-z0-9-]*$`);
+const related = z
+    .array(z.string().regex(refPattern, `use "<collection>/<slug>", where collection is one of: ${refCollections.join(', ')}`))
+    .default([]);
 
 // Records are split into two collections that share one folder per work:
 //
@@ -36,6 +47,7 @@ const works = defineCollection({
             label: z.string().optional(),             // shown as written, e.g. "1531–1539 A.U."
         }).optional(),
         order: z.number().default(0),                 // position on the records page, smallest first
+        related,
         indexLayout: z.enum(['default']).default('default'),   // table-of-contents layout (serial)
         layout: z.enum(['default']).default('default'),        // reading layout (oneshot)
         draft: z.boolean().default(false),            // true: skipped in the build
@@ -56,4 +68,47 @@ const chapters = defineCollection({
     }),
 });
 
-export const collections = { works, chapters };
+// ---------- Entity sections ----------
+// Personnel, factions, atlas and encyclopedia share one structure. Each has its
+// own folder, one folder per entry and one file per language:
+//     src/content/<section>/<slug>/zh.md
+//     src/content/<section>/<slug>/en.md
+// The list of entity sections and their categories is in src/config/entities.ts.
+
+// `category` must be one of the section's categories (or left out).
+function categoryField(section: EntitySection) {
+    const list: readonly string[] = entitySections[section].categories;
+    return z.string().optional().refine((value) => value === undefined || list.includes(value), {
+        message: list.length
+            ? `category must be one of: ${list.join(', ')} (src/config/entities.ts)`
+            : `${section} has no categories (src/config/entities.ts)`,
+    });
+}
+
+function entityCollection(section: EntitySection) {
+    return defineCollection({
+        loader: glob({ pattern: '*/{zh,en}.md', base: `./src/content/${section}` }),
+        schema: ({ image }) => z.object({
+            title: z.string(),
+            subtitle: z.string().optional(),          // the name in the other language, shown smaller
+            summary: z.string().optional(),           // one or two sentences for the list page
+            category: categoryField(section),         // group on the list page
+            portrait: image().optional(),             // portrait, emblem or map: "@images/<section>/<slug>.jpg"
+            facts: z.array(z.object({                 // the key / value card at the top of the page
+                label: z.string(),
+                value: z.string(),
+            })).default([]),
+            access: z.string().optional(),            // display-only clearance label, no real gating
+            related,                                  // e.g. ["factions/turris-grisea"]
+            order: z.number().default(0),             // position inside its category, smallest first
+            draft: z.boolean().default(false),
+        }),
+    });
+}
+
+const personnel = entityCollection('personnel');
+const factions = entityCollection('factions');
+const atlas = entityCollection('atlas');
+const encyclopedia = entityCollection('encyclopedia');
+
+export const collections = { works, chapters, personnel, factions, atlas, encyclopedia };

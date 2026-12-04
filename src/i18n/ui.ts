@@ -38,11 +38,28 @@ export const ui = {
         'records.untranslated': '仅英文',
         'records.group.story': '正篇',
         'records.group.au': '故事外',
+
         'work.status.ongoing': '连载中',
         'work.status.complete': '已完结',
         'work.status.upcoming': '即将公开',
         'work.empty': '尚无已公开的章节。',
         'work.back': '返回故事列表',
+
+        'entity.empty': '暂无条目。',
+        'entity.related': '相关条目',
+        'entity.backlinks': '被引用',
+        'entity.untranslated': '本条目暂无中文译本，以下为英文原文。',
+        'entity.uncategorised': '其他',
+        'entity.back': '返回列表',
+
+        'category.personnel.core': '核心成员',
+        'category.personnel.associate': '关联人物',
+        'category.factions.federation': '联邦机构',
+        'category.factions.independent': '独立组织',
+        'category.encyclopedia.concepts': '基础设定',
+        'category.encyclopedia.standards': '标准化',
+        'category.encyclopedia.technology': '科学技术',
+
         'record.prev': '上一章',
         'record.next': '下一章',
         'record.index': '返回目录',
@@ -91,11 +108,28 @@ export const ui = {
         'records.untranslated': 'Chinese only',
         'records.group.story': 'Stories',
         'records.group.au': 'Outside the story',
+
         'work.status.ongoing': 'Ongoing',
         'work.status.complete': 'Complete',
         'work.status.upcoming': 'Upcoming',
         'work.empty': 'No chapters published yet.',
         'work.back': 'Back to records',
+
+        'entity.empty': 'No entries yet.',
+        'entity.related': 'Related',
+        'entity.backlinks': 'Referenced in',
+        'entity.untranslated': 'This entry has no English translation yet. The original Chinese text follows.',
+        'entity.uncategorised': 'Other',
+        'entity.back': 'Back to list',
+
+        'category.personnel.core': 'Core members',
+        'category.personnel.associate': 'Associates',
+        'category.factions.federation': 'Federal bodies',
+        'category.factions.independent': 'Independent',
+        'category.encyclopedia.concepts': 'Core concepts',
+        'category.encyclopedia.standards': 'Standards',
+        'category.encyclopedia.technology': 'Science and technology',
+
         'record.prev': 'Previous chapter',
         'record.next': 'Next chapter',
         'record.index': 'Back to index',
@@ -118,4 +152,4 @@ export function useTranslations(lang: Lang) {
     return function t(key: UiKey): string {
         return (ui[lang] as Record<string, string>)[key] ?? ui[defaultLang][key];
     };
-}
+}

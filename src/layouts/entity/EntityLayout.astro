@@ -1,0 +1,126 @@
+---
+// Default detail layout for an entity entry (a person, faction, place or term):
+// label row, title, info card, body text, related entries and backlinks.
+// Other layouts for one section go next to this file and are added to the
+// layout table in src/pages/[lang]/[section]/[slug].astro.
+import BaseLayout from '../BaseLayout.astro';
+import '../../styles/prose.css';
+import { htmlLang, langs, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import type { EntitySection } from '../../config/entities';
+import type { EntityEntry } from '../../utils/entities';
+import type { RefLink } from '../../utils/refs';
+import FactCard from '../../components/FactCard.astro';
+import RefList from '../../components/RefList.astro';
+
+interface Props {
+    lang: Lang;                 // interface language, from the URL
+    contentLang: Lang;          // language the entry is actually written in
+    section: EntitySection;
+    sectionNo: string;          // the section's number from src/config/sections.ts
+    data: EntityEntry['data'];  // the entry's frontmatter
+    sectionHref: string;        // the list page, for the back link
+    related: RefLink[];         // resolved `related` list
+    backlinks: RefLink[];       // entries and works that mention this one
+}
+
+const { lang, contentLang, section, sectionNo, data, sectionHref, related, backlinks } = Astro.props;
+const t = useTranslations(lang);
+const untranslated = contentLang !== lang;
+const textLang = htmlLang[contentLang];
+const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];   // subtitle = name in the other language
+const categoryLabel = data.category ? t(`category.${section}.${data.category}` as Parameters<typeof t>[0]) : undefined;
+---
+
+<BaseLayout lang={lang} title={data.title} description={data.summary} current={section}>
+    {untranslated && <meta slot="head" name="robots" content="noindex" />}
+
+    <article class="entity">
+        <header class="entity-head">
+            <p class="label">
+                {section} <span class="accent">{sectionNo}</span>
+                {categoryLabel && <><span class="sep">//</span>{categoryLabel}</>}
+                {data.access && <><span class="sep">//</span>ACCESS <span class="accent">{data.access}</span></>}
+            </p>
+            <h1 lang={textLang}>{data.title}</h1>
+            {data.subtitle && <p class="subtitle" lang={subtitleLang}>{data.subtitle}</p>}
+            {data.summary && <p class="summary" lang={textLang}>{data.summary}</p>}
+        </header>
+
+        {untranslated && <p class="note notice">{t('entity.untranslated')}</p>}
+
+        <FactCard facts={data.facts} portrait={data.portrait} alt={data.title} lang={textLang} />
+
+        <div class="prose" lang={textLang}>
+            <slot />
+        </div>
+
+        <RefList lang={lang} code="RELATED" heading={t('entity.related')} links={related} />
+        <RefList lang={lang} code="REFERENCED IN" heading={t('entity.backlinks')} links={backlinks} />
+
+        <p class="back"><a class="label" href={sectionHref}>{t('entity.back')}</a></p>
+    </article>
+</BaseLayout>
+
+<style>
+    .entity {
+        width: 100%;
+        max-width: calc(var(--measure) + 2 * var(--s-6));
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+
+    /* ---------- Header ---------- */
+    .entity-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-3);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-7);
+        border-bottom: 1px solid var(--line);
+    }
+    .entity-head::after {             /* short cyan mark on the rule, like the reading pages */
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .subtitle {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        color: var(--text-muted);
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        color: var(--text-muted);
+    }
+    .notice {
+        margin-bottom: var(--s-6);
+        padding: var(--s-3) var(--s-4);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+    .prose:empty {
+        display: none;
+    }
+    .back {
+        margin-top: var(--s-8);
+    }
+    .back a {
+        border-bottom: 0;
+    }
+
+    @media (max-width: 700px) {
+        .entity {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+    }
+</style>
