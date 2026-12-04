@@ -66,10 +66,10 @@ const showHeading = heading.toLowerCase() !== code.toLowerCase();
         padding: 0;
         list-style: none;
     }
-    a {
-        font-family: var(--font-display);
-        font-size: calc(var(--fs-body) * var(--script-adjust, 1));
-        font-variant-numeric: lining-nums;
+    a {                         /* same size and font as the label row; white is the emphasis */
+        font-family: var(--font-ui);
+        font-size: var(--fs-label);
+        letter-spacing: var(--ls-label);
     }
 
     @media (max-width: 700px) {
@@ -78,4 +78,4 @@ const showHeading = heading.toLowerCase() !== code.toLowerCase();
             gap: var(--s-2);
         }
     }
-</style>
+</style>
