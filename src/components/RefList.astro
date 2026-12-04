@@ -8,22 +8,18 @@ import { groupLinks, type RefLink } from '../utils/refs';
 
 interface Props {
     lang: Lang;
-    heading: string;            // already translated, e.g. t('entity.related')
-    code: string;               // the mono label in front of it, e.g. "RELATED"
+    code: string;               // the mono label, e.g. "RELATED"; English in both languages
     links: RefLink[];
 }
 
-const { lang, heading, code, links } = Astro.props;
+const { lang, code, links } = Astro.props;
 const t = useTranslations(lang);
 const groups = groupLinks(links);
-// On English pages the translated heading repeats the code ("RELATED // Related"),
-// so it is only shown when it says something the code does not.
-const showHeading = heading.toLowerCase() !== code.toLowerCase();
 ---
 
 {links.length > 0 && (
     <section class="ref-list">
-        <h2 class="label">{code}{showHeading && <><span class="sep">//</span>{heading}</>}</h2>
+        <h2 class="label">{code}</h2>
         <div class="groups">
             {groups.map((group) => (
                 <div class="group">

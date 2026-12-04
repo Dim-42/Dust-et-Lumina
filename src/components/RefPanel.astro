@@ -2,7 +2,6 @@
 // The cross-reference block at the bottom of a detail page: "Related" and
 // "Referenced in" side by side on wide screens, stacked on narrow ones.
 // Used by the entity and intel layouts, so its look is defined in one place.
-import { useTranslations } from '../i18n/ui';
 import type { Lang } from '../i18n/config';
 import type { RefLink } from '../utils/refs';
 import RefList from './RefList.astro';
@@ -14,13 +13,12 @@ interface Props {
 }
 
 const { lang, related, backlinks } = Astro.props;
-const t = useTranslations(lang);
 ---
 
 {(related.length > 0 || backlinks.length > 0) && (
     <div class="ref-panel">
-        <RefList lang={lang} code="RELATED" heading={t('entity.related')} links={related} />
-        <RefList lang={lang} code="REFERENCED IN" heading={t('entity.backlinks')} links={backlinks} />
+        <RefList lang={lang} code="RELATED" links={related} />
+        <RefList lang={lang} code="REFERENCED IN" links={backlinks} />
     </div>
 )}
 
