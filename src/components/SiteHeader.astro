@@ -3,6 +3,9 @@
 //   overlay = true  : homepage opening. Transparent, floats over the hero,
 //                     turns into the solid bar once the reader scrolls.
 //   overlay = false : every other page. Solid bar that sticks to the top.
+// Navigation is "priority+": every section that fits is shown; the ones that do
+// not fit move, from the end, into a MORE drop-down. Below 700px the whole
+// navigation moves into the full-screen menu (SiteMenu) instead.
 import { sections, type SectionKey } from '../config/sections';
 import { useTranslations } from '../i18n/ui';
 import type { Lang } from '../i18n/config';
@@ -27,9 +30,9 @@ const t = useTranslations(lang);
     </a>
 
     <nav class="site-nav" aria-label={t('nav.label')}>
-        <ul>
+        <ul class="nav-list">
             {sections.map((s) => (
-                <li>
+                <li data-key={s.key}>
                     <a
                         href={url(`${lang}/${s.key}/`)}
                         aria-current={s.key === current ? 'page' : undefined}
@@ -39,6 +42,27 @@ const t = useTranslations(lang);
                     </a>
                 </li>
             ))}
+            <!-- MORE: shown by the script below only when some sections do not fit.
+                 Its list repeats every section; the script shows the hidden ones. -->
+            <li class="more" hidden>
+                <button class="more-button" type="button" aria-expanded="false" aria-controls="nav-more">
+                    <span class="no">+<span class="more-count">0</span></span>
+                    <span class="name">{t('nav.more')}</span>
+                </button>
+                <ul id="nav-more" class="more-list" hidden>
+                    {sections.map((s) => (
+                        <li hidden>
+                            <a
+                                href={url(`${lang}/${s.key}/`)}
+                                aria-current={s.key === current ? 'page' : undefined}
+                            >
+                                <span class="no">{s.no}</span>
+                                <span class="name">{t(`nav.${s.key}`)}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </li>
         </ul>
     </nav>
 
@@ -61,6 +85,67 @@ const t = useTranslations(lang);
         const update = () => header.toggleAttribute('data-scrolled', window.scrollY > 24);
         update();
         window.addEventListener('scroll', update, { passive: true });
+    }
+
+    // Priority+ navigation. Shows every section, then, while the list is wider
+    // than the space between the brand and the controls, hides sections from
+    // the end and lists them under MORE instead. Runs again whenever the header
+    // changes size and once the web fonts have loaded (they change the widths).
+    const nav = document.querySelector<HTMLElement>('.site-nav');
+    const list = nav?.querySelector<HTMLElement>('.nav-list');
+    const more = list?.querySelector<HTMLElement>('.more');
+    const moreButton = more?.querySelector<HTMLButtonElement>('.more-button');
+    const morePanel = more?.querySelector<HTMLElement>('.more-list');
+    const moreCount = more?.querySelector<HTMLElement>('.more-count');
+
+    if (nav && list && more && moreButton && morePanel && moreCount) {
+        const items = [...list.children].filter((li): li is HTMLElement => li instanceof HTMLElement && !!li.dataset.key);
+        const extras = [...morePanel.children] as HTMLElement[];
+
+        // Note: newer TypeScript types `hidden` as boolean | "until-found",
+        // so it is never passed on as a boolean directly; `!hidden` always is one.
+        const isOpen = () => !morePanel.hidden;
+        const setOpen = (open: boolean) => {
+            morePanel.hidden = !open;
+            moreButton.setAttribute('aria-expanded', String(open));
+        };
+
+        const layout = () => {
+            items.forEach((li) => (li.hidden = false));
+            more.hidden = true;
+            setOpen(false);
+            if (getComputedStyle(nav).display === 'none') return;      // narrow screens: SiteMenu instead
+
+            const fits = () => list.offsetWidth <= nav.clientWidth;
+            let hidden = 0;
+            if (!fits()) {
+                more.hidden = false;
+                for (let i = items.length - 1; i >= 0 && !fits(); i--) {
+                    items[i].hidden = true;
+                    hidden++;
+                }
+            }
+            extras.forEach((li, i) => (li.hidden = !items[i].hidden));
+            moreCount.textContent = String(hidden);
+            // Light up MORE when the current page's section is inside it.
+            more.toggleAttribute('data-current', extras.some((li) => !li.hidden && li.querySelector('[aria-current]')));
+        };
+
+        moreButton.addEventListener('click', () => setOpen(!isOpen()));
+        document.addEventListener('click', (e) => {
+            if (!more.contains(e.target as Node)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen()) {
+                setOpen(false);
+                moreButton.focus();
+            }
+        });
+
+        new ResizeObserver(layout).observe(nav.parentElement!);
+        document.fonts.ready.then(layout);
+        layout();
+        nav.setAttribute('data-ready', '');
     }
 </script>
 
@@ -113,20 +198,34 @@ const t = useTranslations(lang);
     }
 
     /* ---------- Navigation: number above name, centred, in both modes ---------- */
+    .brand,
+    .controls {
+        flex-shrink: 0;            /* only the navigation gives up space */
+    }
     .site-nav {
         flex: 1;
+        min-width: 0;              /* may become narrower than its list: the script then fills MORE */
         align-self: stretch;       /* full header height, so the marker sits on the bottom edge */
     }
-    .site-nav ul {
+    @media (scripting: enabled) {
+        .site-nav:not([data-ready]) {
+            visibility: hidden;    /* avoid a flash of the overflowing list before the script runs */
+        }
+    }
+    .nav-list {
+        width: max-content;        /* its own width, so the script can compare it with the space */
         height: 100%;
         display: flex;
-        justify-content: center;
         gap: var(--s-6);
-        margin: 0;
+        margin: 0 auto;            /* centred while it fits */
         padding: 0;
         list-style: none;
     }
-    .site-nav a {
+    .nav-list > li[hidden] {
+        display: none;
+    }
+    .site-nav a,
+    .more-button {
         position: relative;
         height: 100%;
         display: flex;
@@ -140,7 +239,8 @@ const t = useTranslations(lang);
         color: var(--text-muted);
         transition: color 200ms var(--ease);
     }
-    .site-nav a:hover {
+    .site-nav a:hover,
+    .more-button:hover {
         color: var(--text-strong);
     }
     .no {
@@ -155,7 +255,8 @@ const t = useTranslations(lang);
     .site-nav a[aria-current='page'] .no {
         color: var(--signal);
     }
-    .site-nav a[aria-current='page']::after {
+    .site-nav a[aria-current='page']::after,
+    .more[data-current] .more-button::after {
         content: '';
         position: absolute;
         left: 0;
@@ -163,6 +264,59 @@ const t = useTranslations(lang);
         bottom: -1px;
         height: 2px;
         background: var(--signal);
+    }
+
+    .more[data-current] .more-button {
+        color: var(--text-strong);
+    }
+    .more[data-current] .more-button .no {
+        color: var(--signal);
+    }
+
+    /* ---------- MORE drop-down ---------- */
+    .more {
+        position: relative;
+        height: 100%;
+    }
+    .more-button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+    }
+    .more-list {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        min-width: 200px;
+        margin: 0;
+        padding: var(--s-2) 0;
+        list-style: none;
+        background: var(--surface-1);
+        border: 1px solid var(--line-strong);
+    }
+    .more-list li[hidden] {
+        display: none;
+    }
+    .site-nav .more-list a {      /* a row: number, then name */
+        height: auto;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: baseline;
+        gap: var(--s-3);
+        padding: var(--s-2) var(--s-4);
+        white-space: nowrap;
+    }
+    .site-nav .more-list a:hover {
+        background: var(--fill-hover);
+    }
+    .site-nav .more-list a[aria-current='page']::after {
+        top: 0;
+        bottom: 0;
+        left: -1px;
+        right: auto;
+        width: 2px;
+        height: auto;
     }
 
     /* ---------- Language switch and menu button ---------- */
@@ -214,15 +368,13 @@ const t = useTranslations(lang);
         .site-header {
             gap: var(--s-5);
         }
-        .site-nav ul {
+        .nav-list {
             gap: var(--s-4);
         }
     }
 
-    /* ---------- Narrow screens: navigation moves into the menu ----------
-       The width is set by the English names, which are the longest. If a new
-       section makes the bar overflow, raise this number. */
-    @media (max-width: 1000px) {
+    /* ---------- Narrow screens: navigation moves into the full-screen menu ---------- */
+    @media (max-width: 700px) {
         .site-nav {
             display: none;
         }

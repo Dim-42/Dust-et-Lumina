@@ -9,6 +9,7 @@ export const sections = [
     { key: 'atlas', no: '05' },
     { key: 'encyclopedia', no: '06' },
     { key: 'chronology', no: '07' },
+    { key: 'gallery', no: '08' },
 ] as const;
 
 export type SectionKey = (typeof sections)[number]['key'];

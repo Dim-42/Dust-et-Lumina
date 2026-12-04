@@ -23,6 +23,8 @@ export const ui = {
         'nav.atlas': '地理',
         'nav.encyclopedia': '百科',
         'nav.chronology': '历史',
+        'nav.gallery': '图集',
+        'nav.more': 'More',
 
         'nav.records.desc': '阅读故事与片段',
         'nav.personnel.desc': '人物档案与履历',
@@ -31,6 +33,7 @@ export const ui = {
         'nav.atlas.desc': '星区、行星与地点',
         'nav.encyclopedia.desc': '名词、技术与物种',
         'nav.chronology.desc': '联邦纪年与事件时间线',
+        'nav.gallery.desc': '插图、设定图与立绘',
 
         'menu.open': '菜单',
         'menu.close': '关闭',
@@ -102,6 +105,8 @@ export const ui = {
         'nav.atlas': 'Atlas',
         'nav.encyclopedia': 'Encyclopedia',
         'nav.chronology': 'Chronology',
+        'nav.gallery': 'Gallery',
+        'nav.more': 'More',
 
         'nav.records.desc': 'Main stories and fragmentary records',
         'nav.personnel.desc': 'Personnel files and service records',
@@ -110,6 +115,7 @@ export const ui = {
         'nav.atlas.desc': 'Sectors, planets and places',
         'nav.encyclopedia.desc': 'Terms, technology and species',
         'nav.chronology.desc': 'Federal calendar and timeline of events',
+        'nav.gallery.desc': 'Illustrations, concept art and portraits',
 
         'menu.open': 'Menu',
         'menu.close': 'Close',
