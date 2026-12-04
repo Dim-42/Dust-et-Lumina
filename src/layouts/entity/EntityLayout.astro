@@ -42,8 +42,10 @@ const categoryLabel = data.category ? t(`category.${section}.${data.category}` a
                 {categoryLabel && <><span class="sep">//</span>{categoryLabel}</>}
                 {data.access && <><span class="sep">//</span>ACCESS <span class="accent">{data.access}</span></>}
             </p>
-            <h1 lang={textLang}>{data.title}</h1>
-            {data.subtitle && <p class="subtitle" lang={subtitleLang}>{data.subtitle}</p>}
+            <div class="title-row">
+                <h1 lang={textLang}>{data.title}</h1>
+                {data.subtitle && <p class="subtitle" lang={subtitleLang}>{data.subtitle}</p>}
+            </div>
             {data.summary && <p class="summary" lang={textLang}>{data.summary}</p>}
         </header>
 
@@ -92,7 +94,18 @@ const categoryLabel = data.category ? t(`category.${section}.${data.category}` a
         font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
         line-height: 1.25;
     }
+    /* Wide screens: title on the left, subtitle on the right, sharing the
+       baseline of the title's last line. Narrow screens: stacked. */
+    .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: last baseline;
+        gap: var(--s-2) var(--s-6);
+    }
     .subtitle {
+        margin-left: auto;          /* stays right-aligned even after wrapping */
+        text-align: right;
         font-family: var(--font-display);
         font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
         color: var(--text-muted);
@@ -121,6 +134,14 @@ const categoryLabel = data.category ? t(`category.${section}.${data.category}` a
     @media (max-width: 700px) {
         .entity {
             padding: var(--s-8) var(--s-5) 0;
+        }
+        .title-row {
+            display: grid;
+            gap: var(--s-3);
+        }
+        .subtitle {
+            margin-left: 0;
+            text-align: left;
         }
     }
 </style>
