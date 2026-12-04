@@ -11,8 +11,12 @@
    more space above a heading than below it. */
 .prose > * + * { margin-top: 1.2em; }
 
+/* Headings inside text use the body sans, like h3: the serif is kept for page
+   titles. A layout that wants serif headings in its text can override this. */
 .prose h2 {
     margin-top: 2.6em;
+    font-family: var(--font-body);
+    font-weight: 600;
     font-size: var(--fs-h2);
     line-height: 1.3;
 }
@@ -57,4 +61,4 @@
 .prose code {
     font-family: var(--font-ui);
     font-size: 0.9em;
-}
+}
