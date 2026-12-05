@@ -61,4 +61,62 @@
 .prose code {
     font-family: var(--font-ui);
     font-size: 0.9em;
-}
+}
+/* ---------- Extended syntax (src/markdown/) ----------
+   Kept deliberately plain for now; each piece will be designed later. */
+
+/* Scene stamp: `time` `weather` on a line of its own */
+.prose .scene-stamp {
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--text-muted);
+}
+.prose .scene-stamp span + span::before {
+    content: '//';
+    margin: 0 0.6em;
+    color: var(--text-faint);
+}
+
+/* Callout: > [!type] Title */
+.prose .callout {
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--line);
+    background: var(--surface-1);
+}
+.prose .callout-title {
+    font-weight: 600;
+    color: var(--text-strong);
+}
+.prose summary.callout-title {
+    cursor: pointer;
+}
+.prose .callout-type {
+    margin-right: 0.4em;
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    font-weight: 400;
+    letter-spacing: var(--ls-label);
+    color: var(--text-muted);
+}
+.prose .callout-body {
+    margin-top: 0.6em;
+}
+.prose .callout-body > * + * {
+    margin-top: 1em;
+}
+
+/* Redaction: ||text||, revealed on hover or focus */
+.prose .redact {
+    background: var(--text-faint);
+    color: transparent;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.prose .redact:hover,
+.prose .redact:focus {
+    background: var(--fill-active);
+    color: var(--text-strong);
+    outline: none;
+}

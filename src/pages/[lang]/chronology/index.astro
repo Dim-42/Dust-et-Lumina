@@ -91,8 +91,7 @@ const usedTags = eventTags.filter((tag) => events.some((e) => e.data.tags.includ
                                 </div>
                             </div>
                         )}
-                        <div class="filter-status label">
-                            <span>SHOWING<span class="sep">//</span><span class="accent" data-count>{events.length}</span> / {events.length}</span>
+                        <div class="filter-status">
                             <button type="button" class="reset label" data-reset>{t('chronology.reset')}</button>
                         </div>
                     </div>
@@ -154,7 +153,6 @@ const usedTags = eventTags.filter((tag) => events.some((e) => e.data.tags.includ
         const tagButtons = [...filters.querySelectorAll<HTMLButtonElement>('[data-tag]')];
         const events = [...root.querySelectorAll<HTMLElement>('.event')];
         const eras = [...root.querySelectorAll<HTMLElement>('[data-era]')];
-        const count = filters.querySelector<HTMLElement>('[data-count]')!;
         const none = root.querySelector<HTMLElement>('[data-none]')!;
 
         const pressed = (button: HTMLButtonElement) => button.getAttribute('aria-pressed') === 'true';
@@ -175,7 +173,6 @@ const usedTags = eventTags.filter((tag) => events.some((e) => e.data.tags.includ
                 era.hidden = empty;
                 root!.querySelector(`[data-era-link="${era.dataset.era}"]`)?.classList.toggle('off', empty);
             }
-            count.textContent = String(shown);
             none.hidden = shown > 0;
 
             // Keep the choice in the address; leave out what is at its default.
@@ -315,9 +312,7 @@ const usedTags = eventTags.filter((tag) => events.some((e) => e.data.tags.includ
     }
     .filter-status {
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: var(--s-4);
+        justify-content: flex-end;
     }
     .reset {
         padding: 0;
