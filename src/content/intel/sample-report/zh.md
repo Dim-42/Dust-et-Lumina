@@ -4,7 +4,7 @@ subtitle: Sample Report
 summary: 一份样例情报，用来演示报告类条目的标签行、来源行与相关条目。
 kind: report
 serial: INT-0001
-inWorldDate: 1531-11-25 A.U.
+inWorldDate: "0000-00-00"
 source: 样例机构 · 第三分析室
 access: L2
 related:

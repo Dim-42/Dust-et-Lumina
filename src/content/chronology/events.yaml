@@ -1,0 +1,118 @@
+# Timeline events: one item per event, written roughly in time order.
+# Fields (checked by src/content.config.ts):
+#   id       name used in links ("chronology/<id>") and in the address (#<id>); never change it once published
+#   era      one of the eras in src/config/chronology.ts
+#   year     sort key: negative before year 1; decimals for month and day, 1532.0126 = 1532-01-26
+#   date     optional, shown as written instead of the year; put it in quotes ("0120-03-15", "c. -250", "▇▇▇")
+#   scope    galaxy | regional | personal
+#   tags     topics from src/config/chronology.ts
+#   title    { zh, en }: at least one
+#   summary  optional { zh, en }
+#   page     optional: the event's own page, "<collection>/<slug>"; the title links there
+#   related  optional: other content it touches, "<collection>/<slug>"
+# Everything below is placeholder text.
+
+- id: sample-event-01
+  era: era-a
+  year: -250
+  date: "c. -250"
+  scope: galaxy
+  tags: [disaster]
+  title:
+    zh: 样例事件 01
+    en: Sample event 01
+  summary:
+    zh: 占位简介：日期写成约数，没有页面。
+    en: "Placeholder summary: an approximate date, no page."
+  related: [encyclopedia/sample-term-b]
+
+- id: sample-event-02
+  era: era-a
+  year: -120
+  scope: galaxy
+  tags: [technology]
+  title:
+    zh: 样例事件 02
+    en: Sample event 02
+  summary:
+    zh: 占位简介：有自己的页面，点击标题进入百科条目。
+    en: "Placeholder summary: has its own page; the title opens an encyclopedia entry."
+  page: encyclopedia/sample-term-a
+
+- id: sample-event-03
+  era: era-b
+  year: -40
+  date: "▇▇▇"
+  scope: personal
+  tags: [life]
+  title:
+    zh: 样例事件 03
+    en: Sample event 03
+  summary:
+    zh: 占位简介：涂黑的日期，个人规模。
+    en: "Placeholder summary: a redacted date, personal scope."
+  related: [personnel/sample-person-a]
+
+- id: sample-event-04
+  era: era-b
+  year: 1
+  scope: galaxy
+  tags: [politics, founding]
+  title:
+    zh: 样例事件 04
+    en: Sample event 04
+  summary:
+    zh: 占位简介：页面指向一个组织条目，同时有相关链接。
+    en: "Placeholder summary: the page is a faction entry, with related links as well."
+  page: factions/sample-faction-a
+  related: [personnel/sample-person-a, atlas/sample-place-a]
+
+- id: sample-event-05
+  era: era-c
+  year: 120.0315
+  date: "0120-03-15"
+  scope: regional
+  tags: [conflict, politics]
+  title:
+    zh: 样例事件 05
+    en: Sample event 05
+  summary:
+    zh: 占位简介：页面指向一部连载记录。
+    en: "Placeholder summary: the page is a serial record."
+  page: records/sample-serial
+  related: [atlas/sample-place-b, intel/sample-report]
+
+- id: sample-event-06
+  era: era-c
+  year: 123
+  scope: personal
+  tags: [life]
+  title:
+    zh: 样例事件 06（仅中文）
+  summary:
+    zh: 占位简介：只有中文，用来预览英文页面上的回退。
+  related: [personnel/sample-person-b, factions/sample-faction-b]
+
+- id: sample-event-07
+  era: era-c
+  year: 127
+  scope: galaxy
+  tags: [politics, dissolution]
+  title:
+    zh: 样例事件 07
+    en: Sample event 07
+  summary:
+    zh: 占位简介：相关链接里引用了另一个事件。
+    en: "Placeholder summary: its related list points to another event."
+  related: [factions/sample-faction-a, chronology/sample-event-05]
+
+- id: sample-event-08
+  era: era-d
+  year: 130
+  scope: regional
+  tags: [conflict]
+  title:
+    en: Sample event 08 (English only)
+  summary:
+    en: "Placeholder summary: English only, to preview the fallback on the Chinese page."
+  page: records/sample-comic

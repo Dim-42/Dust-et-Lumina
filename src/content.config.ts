@@ -3,12 +3,13 @@
 // frontmatter must contain. Astro checks every file against the schema at
 // build time, so a missing title or a typo in a date fails the build.
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { recordGroups, workForms, workStatuses, chapterMedia } from './config/records';
 import { entitySections, refCollections, type EntitySection } from './config/entities';
 import { intelKinds} from './config/intel';
 import { galleryKinds } from './config/gallery';
+import { eraKeys, eventScopes, eventTags } from './config/chronology';
 
 // ---------- Shared fields ----------
 
@@ -130,6 +131,34 @@ const gallery = defineCollection({
     }),
 });
 
+// ---------- Chronology ----------
+// Every event of the timeline in one YAML list, written roughly in time order:
+//     src/content/chronology/events.yaml
+// Each event is one item of the list. Its `id` names it in links
+// ("chronology/<id>") and in the page address (#<id>), so it never changes once
+// published. Events have no pages of their own: `page` points to the page
+// that tells the event in full (an encyclopedia entry, a record ...), and the
+// event's title on the timeline links there; `related` lists everything else. The timeline sorts by `era` first, then by `year`, so the order
+// in the file only decides between events of the same year.
+// If the file grows too long, it can later be split by era without changing any field.
+const events = defineCollection({
+    loader: file('src/content/chronology/events.yaml'),
+    schema: z.object({
+        id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'use lowercase letters, digits and hyphens, e.g. "frontier-war-begins"'),
+        era: z.enum(eraKeys),                         // src/config/chronology.ts
+        year: z.number(),                             // sort key: A.U. year, negative before year 1; 1532.0126 = 1532-01-26
+        date: z.string().optional(),                  // shown as written instead of the year, e.g. "1532-01-26 A.U.", "c. 2000 B.U.", "▇▇▇"
+        scope: z.enum(eventScopes),                   // galaxy, regional or personal
+        tags: z.array(z.enum(eventTags)).default([]), // topics, src/config/chronology.ts
+        title: bilingual,
+        summary: bilingual.optional(),                // a sentence or two under the title
+        page: z.string().regex(refPattern).optional() // the event's own page: the title links there, e.g. "encyclopedia/frontier-war"
+            .refine((ref) => !ref?.startsWith('chronology/'), { message: 'page must be a page of another section, not an event' }),
+        related,                                      // other content it touches, e.g. ["personnel/celysia-darnell"]
+        draft: z.boolean().default(false),
+    }),
+});
+
 // ---------- Standalone pages ----------
 // Pages that are not part of a section, e.g. About. One folder per page:
 //     src/content/pages/<page>/zh.md, en.md
@@ -186,4 +215,4 @@ const factions = entityCollection('factions');
 const atlas = entityCollection('atlas');
 const encyclopedia = entityCollection('encyclopedia');
 
-export const collections = { works, chapters, intel, gallery, personnel, factions, atlas, encyclopedia, pages};
+export const collections = { works, chapters, intel, gallery, events, personnel, factions, atlas, encyclopedia, pages };

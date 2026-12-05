@@ -10,7 +10,7 @@ import { getEntities, type Entity } from '../../../utils/entities';
 
 export async function getStaticPaths() {
     // Sections with their own folder in src/pages/[lang]/ are left out here.
-    const ownFolders: string[] = ['records', 'intel', 'gallery'];
+    const ownFolders: string[] = ['records', 'intel', 'gallery', 'chronology'];
     const paths = [];
     for (const s of sections.filter((s) => !ownFolders.includes(s.key))) {
         const entities = isEntitySection(s.key) ? await getEntities(s.key) : undefined;

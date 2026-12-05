@@ -4,7 +4,7 @@ subtitle: 样例报告
 summary: A sample intel item showing the label row, source line and related entries of a report.
 kind: report
 serial: INT-0001
-inWorldDate: 1531-11-25 A.U.
+inWorldDate: "0000-00-00"
 source: Sample Agency · Analysis Room 3
 access: L2
 related:

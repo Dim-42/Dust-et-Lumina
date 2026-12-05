@@ -1,4 +1,4 @@
-// Cross-references between works, intel, gallery entries and entities.
+// Cross-references between works, intel, gallery entries, events and entities.
 //
 // A reference is written "<collection>/<slug>" in a `related` list, e.g.
 // "personnel/celysia-darnell" or "records/embers-ablaze". This file
@@ -15,6 +15,7 @@ import { getEntities, entityHref } from './entities';
 import { pick, textLang, type Versions } from './versions';
 import { getIntel, intelHref } from './intel';
 import { getGallery, galleryHref } from './gallery';
+import { getEvents, eventHref } from './chronology';
 
 // One item that can be referenced, with what a link to it needs.
 interface RefItem {
@@ -23,6 +24,7 @@ interface RefItem {
     versions: Versions<{ id: string; data: { title: string; related: string[] } }>;
     href: (lang: Lang) => string;
     file?: string;                                  // source file for error messages, when it is not <id>.md
+    sortKey?: number;                               // order among backlinks of its collection (events: year); else by title
 }
 
 // A resolved reference, ready to render as a link.
@@ -68,6 +70,17 @@ async function getIndex(): Promise<Map<string, RefItem>> {
         });
     }
 
+    for (const event of await getEvents()) {
+        index.set(`chronology/${event.id}`, {
+            ref: `chronology/${event.id}`,
+            collection: 'chronology',
+            versions: event.versions,
+            href: (lang) => eventHref(lang, event),
+            file: `src/content/chronology/events.yaml (event "${event.id}")`,
+            sortKey: event.data.year,
+        });
+    }
+
     for (const section of entityKeys) {
         for (const entity of await getEntities(section)) {
             index.set(`${section}/${entity.slug}`, {
@@ -108,14 +121,19 @@ export async function resolveRefs(refs: string[], lang: Lang): Promise<RefLink[]
 }
 
 // Everything whose `related` list (in the page's language version, or the
-// version shown instead) mentions `ref`. Sorted by collection, then title.
+// version shown instead) mentions `ref`. Sorted by collection, then by time
+// for events and by title for everything else.
 export async function getBacklinks(ref: string, lang: Lang): Promise<RefLink[]> {
     const index = await getIndex();
-    const links: RefLink[] = [];
-    for (const item of index.values()) {
-        if (pick(item.versions, lang).data.related.includes(ref)) links.push(toLink(item, lang));
-    }
-    return links.sort((a, b) => a.collection.localeCompare(b.collection) || a.title.localeCompare(b.title));
+    const found = [...index.values()]
+        .filter((item) => pick(item.versions, lang).data.related.includes(ref))
+        .map((item) => ({ item, link: toLink(item, lang) }));
+    return found
+        .sort((a, b) =>
+            a.item.collection.localeCompare(b.item.collection) ||
+            (a.item.sortKey ?? 0) - (b.item.sortKey ?? 0) ||
+            a.link.title.localeCompare(b.link.title))
+        .map(({ link }) => link);
 }
 
 // Groups links by collection, keeping the order in which collections first appear.
@@ -126,4 +144,4 @@ export function groupLinks(links: RefLink[]): { collection: RefCollection; links
         groups.get(link.collection)!.push(link);
     }
     return [...groups].map(([collection, links]) => ({ collection, links }));
-}
+}

@@ -1,13 +1,13 @@
 ---
 title: "Sample Faction A"
 subtitle: "样例组织 A"
-summary: "Placeholder summary: a federal body, to test the info card of a faction entry."
-category: federation
+summary: "Placeholder summary: an organisation, to test the info card of a faction entry."
+category: group-a
 facts:
     -   label: "Full name"
         value: "Full name of Sample Faction A"
     -   label: "Type"
-        value: "Federal body"
+        value: "Placeholder type"
     -   label: "Headquarters"
         value: "Sample Place A"
 related:

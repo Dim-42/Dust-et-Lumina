@@ -6,9 +6,9 @@ group: story
 form: serial
 status: ongoing
 period:
-    from: 1531
-    to: 1532
-    label: "1531–1532 A.U."
+    from: 100
+    to: 102
+    label: "0100–0102"
 order: 1
 related:
     - personnel/sample-person-a

@@ -6,7 +6,7 @@ category: core
 access: "L3"
 facts:
     -   label: "Born"
-        value: "16 April 965 A.U."
+        value: "Placeholder date"
     -   label: "Origin"
         value: "Sample Place A"
     -   label: "Role"

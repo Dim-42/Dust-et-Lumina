@@ -1,0 +1,508 @@
+---
+// Chronology: every event on one vertical timeline, grouped by era, with
+// filters by scale (scope) and topic (tags). This is a first pass; the full
+// timeline design comes later. Events have no pages of their own: a link to
+// an event ("chronology/<id>") opens this page at #<id>, and an event's title
+// links to its `page` when it has one.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { langs, type Lang } from '../../../i18n/config';
+import { sections } from '../../../config/sections';
+import { eventScopes, eventTags } from '../../../config/chronology';
+import { useTranslations } from '../../../i18n/ui';
+import { getEvents, groupByEra, eventDate } from '../../../utils/chronology';
+import { localize } from '../../../utils/bilingual';
+import { resolveRefs } from '../../../utils/refs';
+
+export function getStaticPaths() {
+    return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const no = sections.find((s) => s.key === 'chronology')!.no;
+
+const events = await getEvents();
+const groups = await Promise.all(
+    groupByEra(events).map(async (group) => ({
+        key: group.key,
+        no: group.no,
+        span: group.span,
+        name: t(`era.${group.key}`),
+        events: await Promise.all(
+            group.events.map(async (event) => ({
+                id: event.id,
+                date: eventDate(event.data),
+                scope: event.data.scope,
+                tags: event.data.tags,
+                title: localize(event.data.title, lang),
+                summary: event.data.summary && localize(event.data.summary, lang),
+                page: event.data.page ? (await resolveRefs([event.data.page], lang))[0] : undefined,
+                related: await resolveRefs(event.data.related, lang),
+            }))
+        ),
+    }))
+);
+
+// Only topics that at least one event uses get a filter button.
+const usedTags = eventTags.filter((tag) => events.some((e) => e.data.tags.includes(tag)));
+---
+
+<BaseLayout lang={lang} title={t('nav.chronology')} current="chronology">
+    <section class="chronology" data-timeline>
+        <header class="chrono-head">
+            <p class="label">SECTION <span class="accent">{no}</span><span class="sep">//</span>chronology</p>
+            <h1>{t('nav.chronology')}</h1>
+            <p class="label">INDEXED<span class="sep">//</span><span class="accent">{events.length}</span></p>
+        </header>
+
+        {events.length === 0 ? (
+            <p class="note">{t('chronology.empty')}</p>
+        ) : (
+            <>
+                <div class="controls">
+                    {/* Jump list: one link per era that has events. */}
+                    <nav class="era-nav" aria-label="ERA">
+                        <span class="label code">ERA</span>
+                        <ul>
+                            {groups.map((group) => (
+                                <li><a class="label" href={`#era-${group.key}`} data-era-link={group.key}><span class="accent">{group.no}</span> {group.name}</a></li>
+                            ))}
+                        </ul>
+                    </nav>
+
+                    {/* Filters work with the script below; without it they stay hidden
+                        and every event is shown. */}
+                    <div class="filters" data-filters hidden>
+                        <div class="filter-row">
+                            <span class="label code">SCOPE</span>
+                            <div class="chips">
+                                {eventScopes.map((scope) => (
+                                    <button type="button" class="chip label" data-scope={scope} aria-pressed="true">{t(`chronology.scope.${scope}`)}</button>
+                                ))}
+                            </div>
+                        </div>
+                        {usedTags.length > 0 && (
+                            <div class="filter-row">
+                                <span class="label code">TOPIC</span>
+                                <div class="chips">
+                                    {usedTags.map((tag) => (
+                                        <button type="button" class="chip label" data-tag={tag} aria-pressed="false">{t(`chronology.tag.${tag}`)}</button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        <div class="filter-status label">
+                            <span>SHOWING<span class="sep">//</span><span class="accent" data-count>{events.length}</span> / {events.length}</span>
+                            <button type="button" class="reset label" data-reset>{t('chronology.reset')}</button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="note none" data-none hidden>{t('chronology.none')}</p>
+
+                <div class="timeline">
+                {groups.map((group) => (
+                    <section class="era" id={`era-${group.key}`} data-era={group.key}>
+                        <header class="era-head">
+                            <p class="label">ERA <span class="accent">{group.no}</span>{group.span && <><span class="sep">//</span>{group.span}</>}</p>
+                            <h2>{group.name}</h2>
+                        </header>
+                        <ol class="events">
+                            {group.events.map((event) => (
+                                <li class="event" id={event.id} data-scope={event.scope} data-tags={event.tags.join(' ')}>
+                                    <p class="date label">{event.date}</p>
+                                    <span class="node" aria-hidden="true"></span>
+                                    <div class="body">
+                                        <h3 lang={event.title.lang}>
+                                            {event.page ? <a href={event.page.href}>{event.title.text}</a> : event.title.text}
+                                        </h3>
+                                        {event.summary && <p class="summary" lang={event.summary.lang}>{event.summary.text}</p>}
+                                        <p class="meta label">
+                                            {t(`chronology.scope.${event.scope}`)}
+                                            {event.tags.map((tag) => <><span class="sep">//</span>{t(`chronology.tag.${tag}`)}</>)}
+                                        </p>
+                                        {event.related.length > 0 && (
+                                            <ul class="related">
+                                                {event.related.map((link) => (
+                                                    <li><a href={link.href} lang={link.lang}>{link.title}</a></li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                ))}
+                </div>
+            </>
+        )}
+    </section>
+</BaseLayout>
+
+<script>
+    // Client-side filters. Every event carries its scope and tags in data-
+    // attributes; the buttons hide what does not match. An event is shown when
+    // its scope is switched on and, if any topic is switched on, it has one of
+    // them. The choice is kept in the address (?scope=galaxy&tags=politics),
+    // so a filtered view can be shared.
+    const root = document.querySelector<HTMLElement>('[data-timeline]');
+    const filters = root?.querySelector<HTMLElement>('[data-filters]');
+
+    if (root && filters) {
+        const scopeButtons = [...filters.querySelectorAll<HTMLButtonElement>('[data-scope]')];
+        const tagButtons = [...filters.querySelectorAll<HTMLButtonElement>('[data-tag]')];
+        const events = [...root.querySelectorAll<HTMLElement>('.event')];
+        const eras = [...root.querySelectorAll<HTMLElement>('[data-era]')];
+        const count = filters.querySelector<HTMLElement>('[data-count]')!;
+        const none = root.querySelector<HTMLElement>('[data-none]')!;
+
+        const pressed = (button: HTMLButtonElement) => button.getAttribute('aria-pressed') === 'true';
+        const press = (button: HTMLButtonElement, on: boolean) => button.setAttribute('aria-pressed', String(on));
+
+        function apply() {
+            const scopes = new Set(scopeButtons.filter(pressed).map((b) => b.dataset.scope));
+            const tags = new Set(tagButtons.filter(pressed).map((b) => b.dataset.tag));
+            let shown = 0;
+            for (const event of events) {
+                const eventTags = (event.dataset.tags ?? '').split(' ').filter(Boolean);
+                const visible = scopes.has(event.dataset.scope) && (tags.size === 0 || eventTags.some((tag) => tags.has(tag)));
+                event.hidden = !visible;
+                if (visible) shown++;
+            }
+            for (const era of eras) {
+                const empty = !era.querySelector('.event:not([hidden])');
+                era.hidden = empty;
+                root!.querySelector(`[data-era-link="${era.dataset.era}"]`)?.classList.toggle('off', empty);
+            }
+            count.textContent = String(shown);
+            none.hidden = shown > 0;
+
+            // Keep the choice in the address; leave out what is at its default.
+            const params = new URLSearchParams(location.search);
+            if (scopes.size === scopeButtons.length) params.delete('scope');
+            else params.set('scope', [...scopes].join(','));
+            if (tags.size === 0) params.delete('tags');
+            else params.set('tags', [...tags].join(','));
+            const query = params.toString();
+            history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+        }
+
+        function reset() {
+            scopeButtons.forEach((b) => press(b, true));
+            tagButtons.forEach((b) => press(b, false));
+            apply();
+        }
+
+        // Start from the address, if it carries a filter.
+        const params = new URLSearchParams(location.search);
+        const scopeParam = params.get('scope')?.split(',');
+        const tagParam = params.get('tags')?.split(',');
+        if (scopeParam) scopeButtons.forEach((b) => press(b, scopeParam.includes(b.dataset.scope!)));
+        if (tagParam) tagButtons.forEach((b) => press(b, tagParam.includes(b.dataset.tag!)));
+
+        for (const button of [...scopeButtons, ...tagButtons]) {
+            button.addEventListener('click', () => {
+                press(button, !pressed(button));
+                apply();
+            });
+        }
+        filters.querySelector('[data-reset]')!.addEventListener('click', reset);
+
+        filters.hidden = false;
+        apply();
+
+        // A link to one event (#<id>) must not land on a hidden event.
+        const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+        if (target?.closest('[hidden]')) {
+            reset();
+            target.scrollIntoView();
+        }
+    }
+</script>
+
+<style>
+    .chronology {
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+
+        --date-col: 11rem;          /* width of the date column */
+        --node-col: 24px;           /* width of the rail column */
+    }
+    .chrono-head {
+        display: grid;
+        gap: var(--s-3);
+        margin-bottom: var(--s-7);
+    }
+    h1 {
+        font-size: var(--fs-h1);
+    }
+
+    /* ---------- Controls: era jump list and filters ---------- */
+    .controls {
+        display: grid;
+        gap: var(--s-4);
+        padding: var(--s-4) var(--s-5);
+        margin-bottom: var(--s-8);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+    .filters {
+        display: grid;
+        gap: var(--s-4);
+        padding-top: var(--s-4);
+        border-top: 1px solid var(--line);
+    }
+    .filters[hidden] {
+        display: none;
+    }
+    .era-nav,
+    .filter-row {
+        display: grid;
+        grid-template-columns: 5.5rem 1fr;
+        align-items: baseline;
+        gap: var(--s-3);
+    }
+    .code {
+        color: var(--text-faint);
+    }
+    .era-nav ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-2) var(--s-5);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .era-nav a {
+        border-bottom: 0;
+        color: var(--text);
+        transition: color 150ms ease, opacity 150ms ease;
+    }
+    .era-nav a:hover {
+        color: var(--text-strong);
+    }
+    .era-nav a:hover .accent {
+        color: var(--signal);
+    }
+    .era-nav a.off {                /* every event of this era is filtered out */
+        opacity: 0.35;
+        pointer-events: none;
+    }
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-2);
+    }
+    .chip {
+        padding: 4px var(--s-3);
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .chip:hover {
+        border-color: var(--line-strong);
+        color: var(--text);
+    }
+    .chip[aria-pressed='true'] {
+        border-color: var(--line-strong);
+        background: var(--fill-active);
+        color: var(--text-strong);
+    }
+    .filter-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: var(--s-4);
+    }
+    .reset {
+        padding: 0;
+        border: 0;
+        border-bottom: 1px solid var(--link-underline);
+        background: none;
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 150ms ease;
+    }
+    .reset:hover {
+        border-bottom-color: var(--signal);
+    }
+    .none {
+        margin-bottom: var(--s-7);
+    }
+
+    /* ---------- The mark of an event on the rail ---------- */
+    .node {
+        display: block;
+        width: 7px;
+        height: 7px;
+        background: var(--text-muted);
+    }
+
+    /* ---------- Eras on one continuous rail ---------- */
+    .timeline {
+        position: relative;
+        padding-bottom: var(--s-6);
+
+        --rail-x: calc(var(--date-col) + var(--s-4) + var(--node-col) / 2);
+    }
+    .timeline::before {             /* the rail, from the first era to the last event */
+        content: '';
+        position: absolute;
+        top: 0.5em;
+        bottom: 0;
+        left: var(--rail-x);
+        width: 1px;
+        background: linear-gradient(to bottom, var(--line-strong), var(--line) 120px, var(--line) calc(100% - 80px), transparent);
+    }
+    .era {
+        position: relative;
+        padding-bottom: var(--s-7);
+        scroll-margin-top: 96px;    /* clear the sticky header when jumped to */
+    }
+    .era::before {                  /* a short tick across the rail where an era begins */
+        content: '';
+        position: absolute;
+        top: 0.5em;
+        left: calc(var(--rail-x) - 6px);
+        width: 13px;
+        height: 1px;
+        background: var(--line-strong);
+    }
+    .era[hidden] {
+        display: none;
+    }
+    .era-head {
+        display: grid;
+        gap: var(--s-2);
+        padding-bottom: var(--s-4);
+        margin-bottom: var(--s-2);
+        margin-left: calc(var(--date-col) + var(--node-col) + 2 * var(--s-4));
+    }
+    h2 {
+        font-size: calc(var(--fs-h2) * var(--script-adjust, 1));
+        line-height: 1.3;
+    }
+
+    /* ---------- Events: date | rail | text ---------- */
+    .events {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .event {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--date-col) var(--node-col) 1fr;
+        column-gap: var(--s-4);
+        padding-bottom: var(--s-6);
+        scroll-margin-top: 96px;
+    }
+    .event[hidden] {
+        display: none;
+    }
+    .date {
+        text-align: right;
+        line-height: 1.6;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+    }
+    .event > .node {
+        position: relative;         /* above the rail */
+        justify-self: center;
+        margin-top: 0.5em;
+    }
+    .body {
+        display: grid;
+        gap: var(--s-2);
+        min-width: 0;
+    }
+    h3 {
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-h3) * var(--script-adjust, 1));
+        font-weight: 500;
+        font-variant-numeric: lining-nums;
+        line-height: 1.35;
+    }
+    h3 a {                          /* the event's own page */
+        border-bottom-color: var(--line-strong);
+    }
+    h3 a:hover {
+        border-bottom-color: var(--signal);
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        color: var(--text-muted);
+    }
+    .meta {
+        color: var(--text-faint);
+    }
+    .related {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--s-1) var(--s-5);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: var(--font-ui);
+        font-size: var(--fs-label);
+        letter-spacing: var(--ls-label);
+        line-height: 1.6;
+    }
+
+    /* The event a link pointed to (#<id>) is marked in cyan. */
+    .event:target .date {
+        color: var(--signal);
+    }
+    .event:target > .node {
+        background: var(--signal);
+        outline: 1px solid var(--signal);
+        outline-offset: 3px;
+    }
+    .event:target h3 {
+        color: var(--signal);
+    }
+
+    @media (max-width: 700px) {
+        .chronology {
+            padding: var(--s-8) var(--s-5) 0;
+            --node-col: 16px;
+        }
+        .controls {
+            padding: var(--s-4);
+        }
+        .era-nav,
+        .filter-row {
+            grid-template-columns: 1fr;
+            gap: var(--s-2);
+        }
+        .era-head {
+            margin-left: calc(var(--node-col) + var(--s-4));
+        }
+        /* The date moves above the title: rail | date over text */
+        .event {
+            grid-template-columns: var(--node-col) 1fr;
+            column-gap: var(--s-4);
+        }
+        .timeline {
+            --rail-x: calc(var(--node-col) / 2);
+        }
+        .date {
+            grid-column: 2;
+            grid-row: 1;
+            text-align: left;
+        }
+        .event > .node {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        .body {
+            grid-column: 2;
+        }
+    }
+</style>

@@ -3,8 +3,8 @@ import { defaultLang, type Lang } from './config';
 // Interface strings: short, fixed text that is not content.
 // Every key must exist in zh; en may leave a key out and fall back to zh.
 // Wayfinding and status labels (*.back, record.prev / next / index,
-// work.status.*) are English in both languages on purpose, like the other
-// mono labels; only their meaning is shared.
+// work.status.*, chronology.reset) are English in both languages on purpose,
+// like the other mono labels; only their meaning is shared.
 export const ui = {
     zh: {
         'site.name': '尘与辉光',
@@ -31,7 +31,7 @@ export const ui = {
         'nav.intel.desc': '记录与收集',
         'nav.atlas.desc': '星区、行星与地点',
         'nav.encyclopedia.desc': '名词、技术与物种',
-        'nav.chronology.desc': '联邦纪年与事件时间线',
+        'nav.chronology.desc': '纪年与事件时间线',
         'nav.gallery.desc': '插图、设定图与立绘',
 
         'menu.open': '菜单',
@@ -69,6 +69,25 @@ export const ui = {
         'gallery.kind.cover': '封面',
         'gallery.kind.comic': '漫画',
 
+        'chronology.empty': '暂无事件。',
+        'chronology.none': '当前筛选条件下没有事件。',
+        'chronology.reset': 'Reset',
+        'chronology.scope.galaxy': '宏观',
+        'chronology.scope.regional': '地区',
+        'chronology.scope.personal': '个人',
+        'chronology.tag.politics': '政治',
+        'chronology.tag.conflict': '冲突',
+        'chronology.tag.founding': '成立',
+        'chronology.tag.dissolution': '解散',
+        'chronology.tag.technology': '科技',
+        'chronology.tag.disaster': '灾难',
+        'chronology.tag.life': '生平',
+
+        'era.era-a': '纪元 A',
+        'era.era-b': '纪元 B',
+        'era.era-c': '纪元 C',
+        'era.era-d': '纪元 D',
+
         'entity.empty': '暂无条目。',
         'entity.untranslated': '本条目暂无中文译本，以下为英文原文。',
         'entity.uncategorised': '其他',
@@ -76,8 +95,8 @@ export const ui = {
 
         'category.personnel.core': '核心成员',
         'category.personnel.associate': '关联人物',
-        'category.factions.federation': '联邦机构',
-        'category.factions.independent': '独立组织',
+        'category.factions.group-a': '分类 A',
+        'category.factions.group-b': '分类 B',
         'category.encyclopedia.concepts': '基础设定',
         'category.encyclopedia.standards': '标准化',
         'category.encyclopedia.technology': '科学技术',
@@ -122,7 +141,7 @@ export const ui = {
         'nav.intel.desc': 'Records and collected items',
         'nav.atlas.desc': 'Sectors, planets and places',
         'nav.encyclopedia.desc': 'Terms, technology and species',
-        'nav.chronology.desc': 'Federal calendar and timeline of events',
+        'nav.chronology.desc': 'Calendar and timeline of events',
         'nav.gallery.desc': 'Illustrations, concept art and portraits',
 
         'menu.open': 'Menu',
@@ -160,6 +179,25 @@ export const ui = {
         'gallery.kind.cover': 'Cover',
         'gallery.kind.comic': 'Comic',
 
+        'chronology.empty': 'No events yet.',
+        'chronology.none': 'No events match the current filters.',
+        'chronology.reset': 'Reset',
+        'chronology.scope.galaxy': 'Galactic',
+        'chronology.scope.regional': 'Regional',
+        'chronology.scope.personal': 'Personal',
+        'chronology.tag.politics': 'Politics',
+        'chronology.tag.conflict': 'Conflict',
+        'chronology.tag.founding': 'Founding',
+        'chronology.tag.dissolution': 'Dissolution',
+        'chronology.tag.technology': 'Technology',
+        'chronology.tag.disaster': 'Disaster',
+        'chronology.tag.life': 'Life',
+
+        'era.era-a': 'Era A',
+        'era.era-b': 'Era B',
+        'era.era-c': 'Era C',
+        'era.era-d': 'Era D',
+
         'entity.empty': 'No entries yet.',
         'entity.untranslated': 'This entry has no English translation yet. The original Chinese text follows.',
         'entity.uncategorised': 'Other',
@@ -167,8 +205,8 @@ export const ui = {
 
         'category.personnel.core': 'Core members',
         'category.personnel.associate': 'Associates',
-        'category.factions.federation': 'Federal bodies',
-        'category.factions.independent': 'Independent',
+        'category.factions.group-a': 'Category A',
+        'category.factions.group-b': 'Category B',
         'category.encyclopedia.concepts': 'Core concepts',
         'category.encyclopedia.standards': 'Standards',
         'category.encyclopedia.technology': 'Science and technology',

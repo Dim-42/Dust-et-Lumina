@@ -2,7 +2,7 @@
 title: "Sample Faction B"
 subtitle: "样例组织 B"
 summary: "Placeholder summary: an independent organisation with no info card, to test an entry without facts."
-category: independent
+category: group-b
 order: 1
 ---
 

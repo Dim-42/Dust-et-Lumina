@@ -4,7 +4,7 @@ subtitle: Sample Transcript
 summary: 只有中文版本的样例，用来演示英文页面上的未翻译提示。
 kind: transcript
 serial: INT-0002
-inWorldDate: 1532-02-03 A.U.
+inWorldDate: "0000-00-00"
 source: 样例频道录音
 ---
 

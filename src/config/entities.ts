@@ -9,7 +9,7 @@
 // category.<section>.<key>. All names below are placeholders: rename freely.
 export const entitySections = {
     personnel: { categories: ['core', 'associate'] },
-    factions: { categories: ['federation', 'independent'] },
+    factions: { categories: ['group-a', 'group-b'] },
     atlas: { categories: [] },
     encyclopedia: { categories: ['concepts', 'standards', 'technology'] },
 } as const;
@@ -23,5 +23,6 @@ export function isEntitySection(key: string): key is EntitySection {
 
 // Collections a cross-reference may point to, written "<collection>/<slug>"
 // in a `related` list, e.g. "personnel/celysia-darnell" or "records/embers-ablaze".
-export const refCollections = ['records', 'intel', 'gallery', ...entityKeys] as const;
-export type RefCollection = (typeof refCollections)[number];
+// Events are written "chronology/<id>" and link to their place on the timeline.
+export const refCollections = ['records', 'intel', 'gallery', 'chronology', ...entityKeys] as const;
+export type RefCollection = (typeof refCollections)[number];

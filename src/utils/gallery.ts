@@ -3,12 +3,12 @@
 // Gallery entries are single YAML files with both languages inside, unlike
 // the zh.md / en.md folders of the other collections.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { htmlLang, langs, type Lang } from '../i18n/config';
+import { langs, type Lang } from '../i18n/config';
 import { url } from './url';
 import type { Versions } from './versions';
+export { localize } from './bilingual';     // moved to bilingual.ts; kept here so existing imports work
 
 export type GalleryEntry = CollectionEntry<'gallery'>;
-type Bilingual = { zh?: string; en?: string };
 
 export interface GalleryItem {
     slug: string;                       // file name without .yaml, e.g. "sample-landscape"
@@ -16,13 +16,6 @@ export interface GalleryItem {
     // The entry seen as language versions (one per language that has a title),
     // so cross-references treat it like every other collection.
     versions: Versions<{ id: string; data: { title: string; related: string[] } }>;
-}
-
-// A bilingual field in the wanted language, or the other language if that one
-// is missing. `lang` is the html lang of the text actually returned.
-export function localize(field: Bilingual, lang: Lang): { text: string; lang: string; translated: boolean } {
-    const found = field[lang] !== undefined ? lang : langs.find((l) => field[l] !== undefined)!;
-    return { text: field[found]!, lang: htmlLang[found], translated: found === lang };
 }
 
 // All gallery entries, drafts left out, newest first (then by file name).
@@ -49,4 +42,4 @@ export function galleryIndexHref(lang: Lang): string {
 // /zh/gallery/<slug>/
 export function galleryHref(lang: Lang, item: { slug: string }): string {
     return url(`${lang}/gallery/${item.slug}/`);
-}
+}

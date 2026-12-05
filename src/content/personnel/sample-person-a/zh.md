@@ -6,7 +6,7 @@ category: core
 access: "L3"
 facts:
     -   label: "生日"
-        value: "联邦新历 965 年 4 月 16 日"
+        value: "占位日期"
     -   label: "故乡"
         value: "样例地点 A"
     -   label: "身份"

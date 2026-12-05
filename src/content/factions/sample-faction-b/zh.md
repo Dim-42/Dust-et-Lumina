@@ -2,7 +2,7 @@
 title: "样例组织 B"
 subtitle: "Sample Faction B"
 summary: "占位摘要：一个独立组织，没有信息卡，用来测试 facts 为空的情况。"
-category: independent
+category: group-b
 order: 1
 ---
 
