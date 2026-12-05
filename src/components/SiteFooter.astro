@@ -13,7 +13,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const build = new Date().toISOString().slice(0, 10).replaceAll('-', '.');  // date of this build
-const legacyUrl = 'https://dim-42.github.io/Dust-et-Lumina-legacy/';
 ---
 
 <footer class="site-footer">

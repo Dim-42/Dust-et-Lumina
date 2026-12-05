@@ -13,7 +13,6 @@ export const ui = {
         'site.subtitle': 'Dust·et·Lumina',
 
         'home.status': '档案库重建中',
-        'home.legacy': '访问旧版档案',
 
         'nav.label': '主导航',
         'nav.records': '记录',
@@ -105,7 +104,6 @@ export const ui = {
         'site.subtitle': '尘·与·辉·光',
 
         'home.status': 'Archive under reconstruction',
-        'home.legacy': 'Access legacy archive',
 
         'nav.label': 'Main navigation',
         'nav.records': 'Records',
