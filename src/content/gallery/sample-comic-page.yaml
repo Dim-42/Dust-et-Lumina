@@ -1,0 +1,10 @@
+# One page of a comic chapter, picked for the gallery. The other pages of
+# the chapter have no YAML file, so they appear only in the chapter.
+image: "@images/records/sample-comic/01-first-contact/01.png"
+title:
+    zh: 样例漫画 第一话 第 1 页
+    en: Sample Comic, Chapter 1, Page 1
+kind: comic
+date: 2026-08-30
+related:
+    - records/sample-comic

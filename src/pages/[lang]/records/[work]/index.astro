@@ -2,13 +2,15 @@
 // One page per work and language: /zh/records/<work>/, /en/records/<work>/.
 //     serial  -> table of contents (preface + chapter list)
 //     oneshot -> the text itself, in a reading layout
+//                (or the pages, in ComicLayout, when `medium: comic`)
 // A work missing one language still gets a page in that language, which
 // shows the other language with a notice instead of a 404.
 import { render } from 'astro:content';
 import { langs, type Lang } from '../../../../i18n/config';
-import { getWorks, pick, splitId, formatDate, isComplete, recordsHref, workHref, type Work } from '../../../../utils/records';
+import { getWorks, pick, splitId, formatDate, hasWorkParallel, recordsHref, workHref, type Work } from '../../../../utils/records';
 import ReadingLayout from '../../../../layouts/reading/ReadingLayout.astro';
 import WorkIndexLayout from '../../../../layouts/work/WorkIndexLayout.astro';
+import ComicLayout from '../../../../layouts/reading/ComicLayout.astro';
 
 export async function getStaticPaths() {
     const works = await getWorks();
@@ -17,8 +19,9 @@ export async function getStaticPaths() {
     );
 }
 
-// Layout tables: `indexLayout` (serial) and `layout` (oneshot) pick one of these.
+// Layout tables: `indexLayout` (serial) and `layout` (text oneshot) pick one of these.
 // Add a new layout here and to the matching enum in src/content.config.ts.
+// Comic oneshots (`medium: comic`) always use ComicLayout, below.
 const indexLayouts = {
     default: WorkIndexLayout,
 } as const;
@@ -40,6 +43,19 @@ const Reading = readingLayouts[entry.data.layout];
     <IndexLayout lang={lang} contentLang={contentLang} work={work}>
         <Content />
     </IndexLayout>
+) : entry.data.medium === 'comic' ? (
+    <ComicLayout
+        lang={lang}
+        contentLang={contentLang}
+        kicker="RECORD"
+        title={entry.data.title}
+        date={entry.data.date && formatDate(entry.data.date)}
+        summary={entry.data.summary}
+        pages={entry.data.pages}
+        indexHref={recordsHref(lang)}
+    >
+        <Content />
+    </ComicLayout>
 ) : (
     <Reading
         lang={lang}
@@ -49,7 +65,7 @@ const Reading = readingLayouts[entry.data.layout];
         summary={entry.data.summary}
         indexHref={recordsHref(lang)}
         singleHref={workHref(lang, work)}
-        parallelHref={isComplete(work.versions) ? workHref(lang, work, 'parallel') : undefined}
+        parallelHref={hasWorkParallel(work) ? workHref(lang, work, 'parallel') : undefined}
     >
         <Content />
     </Reading>

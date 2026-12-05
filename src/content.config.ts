@@ -5,7 +5,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { recordGroups, workForms, workStatuses } from './config/records';
+import { recordGroups, workForms, workStatuses, chapterMedia } from './config/records';
 import { entitySections, refCollections, type EntitySection } from './config/entities';
 import { intelKinds} from './config/intel';
 import { galleryKinds } from './config/gallery';
@@ -31,7 +31,7 @@ const related = z
 // "embers-ablaze/zh", "embers-ablaze/chapters/01-the-gate/en".
 
 // Works: one per story. The body is the preface of a serial work,
-// or the whole text of a oneshot.
+// or the whole text of a oneshot (or, for a comic oneshot, a note after the pages).
 const works = defineCollection({
     loader: glob({ pattern: '*/{zh,en}.md', base: './src/content/records' }),
     schema: ({ image }) => z.object({
@@ -49,24 +49,37 @@ const works = defineCollection({
             label: z.string().optional(),             // shown as written, e.g. "1531–1539 A.U."
         }).optional(),
         order: z.number().default(0),                 // position on the records page, smallest first
+        medium: z.enum(chapterMedia).default('text'), // oneshot only: text, or comic with `pages`
+        pages: z.array(image()).default([]),          // oneshot comic pages in reading order: "@images/records/<work>/01.jpg"
         related,
         indexLayout: z.enum(['default']).default('default'),   // table-of-contents layout (serial)
-        layout: z.enum(['default']).default('default'),        // reading layout (oneshot)
+        layout: z.enum(['default']).default('default'),        // reading layout (text oneshot)
         draft: z.boolean().default(false),            // true: skipped in the build
+    }).refine((data) => data.medium !== 'comic' || data.form === 'oneshot', {
+        message: 'only a oneshot work can be a comic; for a serial, set `medium: comic` on its chapters',
+        path: ['medium'],
+    }).refine((data) => data.medium !== 'comic' || data.pages.length > 0, {
+        message: 'a comic work needs at least one image in `pages`',
+        path: ['pages'],
     }),
 });
 
 // Chapters: one folder per chapter (or part of a chapter) inside a work.
 const chapters = defineCollection({
     loader: glob({ pattern: '*/chapters/*/{zh,en}.md', base: './src/content/records' }),
-    schema: z.object({
+    schema: ({ image }) => z.object({
         title: z.string(),
         no: z.string(),                               // shown label: "01", "07 上", "Interlude"
         order: z.number(),                            // sort key inside the work, e.g. 7.1 for "07 上"
         summary: z.string().optional(),
         date: z.coerce.date().optional(),             // publication date
-        layout: z.enum(['default']).default('default'),   // reading layout
+        medium: z.enum(chapterMedia).default('text'), // src/config/records.ts
+        pages: z.array(image()).default([]),          // comic pages in reading order: "@images/records/<work>/<chapter>/01.jpg"
+        layout: z.enum(['default']).default('default'),   // reading layout for text chapters
         draft: z.boolean().default(false),
+    }).refine((data) => data.medium !== 'comic' || data.pages.length > 0, {
+        message: 'a comic chapter needs at least one image in `pages`',
+        path: ['pages'],
     }),
 });
 

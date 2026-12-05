@@ -13,5 +13,9 @@ export const workForms = ['serial', 'oneshot'] as const;
 
 export const workStatuses = ['ongoing', 'complete', 'upcoming'] as const;
 
+// What a chapter is made of. text: Markdown prose. comic: a list of page images
+// (the `pages` field), with the Markdown body as an optional note after them.
+export const chapterMedia = ['text', 'comic'] as const;
+
 export type RecordGroup = (typeof recordGroups)[number];
 export type WorkStatus = (typeof workStatuses)[number];

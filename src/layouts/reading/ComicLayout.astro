@@ -1,0 +1,161 @@
+---
+// Reading layout for comics (`medium: comic`), used for comic chapters and
+// comic oneshot works: record header, the pages one under another with almost
+// no gap, so they read as one scroll, then the Markdown body as an optional
+// author's note, then previous / next.
+// No parallel view: comics are read in one language at a time.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../BaseLayout.astro';
+import '../../styles/prose.css';
+import { htmlLang, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import type { PagerLink, WorkLink } from '../../utils/records';
+import RecordPager from '../../components/RecordPager.astro';
+
+interface Props {
+    lang: Lang;             // interface language, from the URL
+    contentLang: Lang;      // language the lettering is in
+    kicker?: string;        // first word of the label row: CHAPTER, or RECORD for a oneshot
+    work?: WorkLink;
+    title: string;
+    no?: string;
+    date?: string;          // already formatted, e.g. 2026.01.15
+    summary?: string;
+    pages: ImageMetadata[]; // in reading order
+    indexHref: string;
+    prev?: PagerLink;
+    next?: PagerLink;
+}
+
+const {
+    lang, contentLang, kicker = 'CHAPTER', work, title, no, date, summary,
+    pages, indexHref, prev, next,
+} = Astro.props;
+const t = useTranslations(lang);
+const untranslated = contentLang !== lang;
+const textLang = htmlLang[contentLang];
+---
+
+<BaseLayout lang={lang} title={title} description={summary} current="records">
+    {untranslated && <meta slot="head" name="robots" content="noindex" />}
+
+    <article class="comic">
+        <header class="reading-head">
+            <p class="label">
+                {kicker}{no && <> <span class="accent">{no}</span></>}
+                {date && <><span class="sep">//</span><span class="accent">{date}</span></>}
+                <span class="sep">//</span>PAGES <span class="accent">{pages.length}</span>
+            </p>
+            {work && <a class="work-link" href={work.href} lang={work.lang}>{work.title}</a>}
+            <h1 lang={textLang}>{title}</h1>
+            {summary && <p class="summary" lang={textLang}>{summary}</p>}
+        </header>
+
+        {untranslated && <p class="note notice">{t('record.untranslated')}</p>}
+
+        <div class="pages" lang={textLang}>
+            {pages.map((page, i) => (
+                <Image
+                    src={page}
+                    alt={`${title} ${i + 1} / ${pages.length}`}
+                    widths={[480, 900, 1400]}
+                    sizes="(max-width: 960px) 100vw, 900px"
+                    loading={i < 2 ? 'eager' : 'lazy'}
+                />
+            ))}
+        </div>
+
+        <div class="prose note-text" lang={textLang}>
+            <slot />
+        </div>
+
+        <RecordPager lang={lang} indexHref={indexHref} prev={prev} next={next} />
+    </article>
+</BaseLayout>
+
+<style>
+    .comic {
+        width: 100%;
+        max-width: calc(900px + 2 * var(--s-6));    /* wider than text: pages read better large */
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+
+    /* ---------- Header (same as ReadingLayout) ---------- */
+    .reading-head {
+        position: relative;
+        display: grid;
+        gap: var(--s-3);
+        padding-bottom: var(--s-6);
+        margin-bottom: var(--s-7);
+        border-bottom: 1px solid var(--line);
+    }
+    .reading-head::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 32px;
+        height: 1px;
+        background: var(--signal);
+    }
+    h1 {
+        font-size: calc(var(--fs-h1) * var(--script-adjust, 1));
+        line-height: 1.25;
+    }
+    .summary {
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        line-height: 1.8;
+        color: var(--text-muted);
+    }
+    .work-link {
+        justify-self: start;
+        border-bottom: 0;
+        font-family: var(--font-display);
+        font-size: calc(var(--fs-small) * var(--script-adjust, 1));
+        color: var(--text-muted);
+        transition: color 150ms ease;
+    }
+    .work-link:hover {
+        color: var(--text-strong);
+    }
+    .notice {
+        margin-bottom: var(--s-6);
+        padding: var(--s-3) var(--s-4);
+        border: 1px solid var(--line);
+        background: var(--surface-1);
+    }
+
+    /* ---------- Pages: one column, a hairline gap between pages ---------- */
+    .pages {
+        display: grid;
+        gap: 4px;
+    }
+    .pages :global(img) {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    /* ---------- Author's note after the pages, at text width ---------- */
+    .note-text {
+        max-width: var(--measure);
+        margin: var(--s-7) auto 0;
+    }
+    .note-text:empty {
+        display: none;
+    }
+
+    @media (max-width: 700px) {
+        .comic {
+            padding: var(--s-8) 0 0;            /* pages edge to edge on phones */
+        }
+        .reading-head,
+        .notice,
+        .note-text,
+        .comic :global(.pager) {
+            margin-inline: var(--s-5);
+        }
+    }
+</style>

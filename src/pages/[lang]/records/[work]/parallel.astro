@@ -1,16 +1,14 @@
 ---
 // Parallel reading page for a oneshot work: /zh/records/<work>/parallel/.
-// Only built for oneshots that exist in both languages. Serial works have
+// Only built for text oneshots that exist in both languages (see hasWorkParallel). Serial works have
 // parallel pages per chapter instead, in [chapter]/parallel.astro.
 import { langs, type Lang } from '../../../../i18n/config';
-import { getWorks, pick, formatDate, isComplete, recordsHref, workHref, type Work } from '../../../../utils/records';
+import { getWorks, formatDate, hasWorkParallel, recordsHref, workHref, type Work } from '../../../../utils/records';
 import { splitBlocks, pairBlocks } from '../../../../utils/parallel';
 import ParallelLayout from '../../../../layouts/reading/ParallelLayout.astro';
 
 export async function getStaticPaths() {
-    const works = (await getWorks()).filter((work) =>
-        pick(work.versions, langs[0]).data.form === 'oneshot' && isComplete(work.versions)
-    );
+    const works = (await getWorks()).filter(hasWorkParallel);
     return langs.flatMap((lang) =>
         works.map((work) => ({ params: { lang, work: work.slug }, props: { work } }))
     );

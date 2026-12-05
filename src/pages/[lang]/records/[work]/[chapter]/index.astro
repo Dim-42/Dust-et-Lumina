@@ -5,10 +5,11 @@
 import { render } from 'astro:content';
 import { langs, type Lang } from '../../../../../i18n/config';
 import {
-    getWorks, pick, splitId, formatDate, isComplete, pagerLink, workLink,
+    getWorks, pick, splitId, formatDate, hasParallel, pagerLink, workLink,
     workHref, chapterHref, type Work, type Chapter,
 } from '../../../../../utils/records';
 import ReadingLayout from '../../../../../layouts/reading/ReadingLayout.astro';
+import ComicLayout from '../../../../../layouts/reading/ComicLayout.astro';
 
 export async function getStaticPaths() {
     const works = await getWorks();
@@ -22,8 +23,9 @@ export async function getStaticPaths() {
     );
 }
 
-// Layout table: the chapter's `layout` field picks one of these.
+// Layout table for text chapters: the chapter's `layout` field picks one of these.
 // Add a new layout here and to the enum in src/content.config.ts.
+// Comic chapters (`medium: comic`) always use ComicLayout, below.
 const layouts = {
     default: ReadingLayout,
 } as const;
@@ -35,22 +37,33 @@ const entry = pick(chapter.versions, lang);
 const contentLang = splitId(entry.id).lang;
 const { Content } = await render(entry);
 const Layout = layouts[entry.data.layout];
+const comic = entry.data.medium === 'comic';
+const shared = {
+    lang,
+    contentLang,
+    kicker: 'CHAPTER',
+    work: workLink(work, lang),
+    title: entry.data.title,
+    no: entry.data.no,
+    date: entry.data.date && formatDate(entry.data.date),
+    summary: entry.data.summary,
+    indexHref: workHref(lang, work),
+    prev: pagerLink(work, prev, lang),
+    next: pagerLink(work, next, lang),
+};
 ---
 
-<Layout
-    lang={lang}
-    contentLang={contentLang}
-    kicker="CHAPTER"
-    work={workLink(work, lang)}
-    title={entry.data.title}
-    no={entry.data.no}
-    date={entry.data.date && formatDate(entry.data.date)}
-    summary={entry.data.summary}
-    indexHref={workHref(lang, work)}
-    prev={pagerLink(work, prev, lang)}
-    next={pagerLink(work, next, lang)}
-    singleHref={chapterHref(lang, work, chapter)}
-    parallelHref={isComplete(chapter.versions) ? chapterHref(lang, work, chapter, 'parallel') : undefined}
->
-    <Content />
-</Layout>
+{comic ? (
+    <ComicLayout {...shared} pages={entry.data.pages}>
+        <Content />
+    </ComicLayout>
+) : (
+    <Layout
+        {...shared}
+        singleHref={chapterHref(lang, work, chapter)}
+        parallelHref={hasParallel(chapter) ? chapterHref(lang, work, chapter, 'parallel') : undefined}
+    >
+        <Content />
+    </Layout>
+)}
+

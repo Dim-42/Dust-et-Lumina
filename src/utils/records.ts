@@ -91,13 +91,27 @@ export function workLink(work: Work, lang: Lang): WorkLink {
     return { title: entry.data.title, href: workHref(lang, work), lang: textLang(entry) };
 }
 
+// True when a chapter has a parallel page: a text chapter that exists in
+// every language. Comic chapters never do.
+export function hasParallel(chapter: Chapter): boolean {
+    return isComplete(chapter.versions)
+        && Object.values(chapter.versions).every((entry) => entry!.data.medium === 'text');
+}
+
+// True when a oneshot work has a parallel page: a text oneshot that exists in
+// every language. Serial works have parallel pages per chapter instead.
+export function hasWorkParallel(work: Work): boolean {
+    return isComplete(work.versions)
+        && Object.values(work.versions).every((entry) => entry!.data.form === 'oneshot' && entry!.data.medium === 'text');
+}
+
 // The pager link to a neighbouring chapter of the same work. In parallel view
 // it stays parallel when the neighbour has both languages, and falls back to
 // the neighbour's normal reading page when it does not.
 export function pagerLink(work: Work, chapter: Chapter | undefined, lang: Lang, view: View = 'single'): PagerLink | undefined {
     if (!chapter) return undefined;
     const entry = pick(chapter.versions, lang);
-    const parallel = view === 'parallel' && isComplete(chapter.versions);
+    const parallel = view === 'parallel' && hasParallel(chapter);
     return {
         href: chapterHref(lang, work, chapter, parallel ? 'parallel' : 'single'),
         title: entry.data.title,
@@ -109,4 +123,4 @@ export function pagerLink(work: Work, chapter: Chapter | undefined, lang: Lang, 
 // 2026-12-03 -> "2026.12.03", the archive date format used across the site.
 export function formatDate(date: Date): string {
     return date.toISOString().slice(0, 10).replaceAll('-', '.');
-}
+}
