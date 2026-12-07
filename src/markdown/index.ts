@@ -2,6 +2,8 @@
 // plain Markdown does not have. The styles are in src/styles/prose.css.
 //
 //     callouts.ts      > [!file] Title          档案框
+//     poems.ts         > [!poem]                诗歌
+//     dialogues.ts     > [!dialogue]            对话
 //     sceneStamps.ts   `time` `weather`         场景时间戳
 //     redaction.ts     ||hidden text||          涂黑
 //     refLinks.ts      [[personnel/slug|text]]  站内链接

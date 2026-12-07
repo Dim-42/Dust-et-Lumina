@@ -120,3 +120,57 @@
     color: var(--text-strong);
     outline: none;
 }
+
+/* Poem: > [!poem], lines kept, centred */
+.prose .poem {
+    text-align: center;
+}
+.prose .poem p {
+    text-align: center;         /* overrides the justified Chinese paragraphs */
+}
+.prose .poem > * + * {
+    margin-top: 1.2em;          /* space between stanzas */
+}
+.prose .poem-title {
+    font-weight: 600;
+    color: var(--text-strong);
+}
+
+/* Dialogue: > [!dialogue], one block per message */
+.prose .dialogue {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+}
+.prose .dialogue-title {
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.prose .message-meta {
+    font-family: var(--font-ui);
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    text-align: left;
+}
+.prose .message-meta .speaker {
+    color: var(--text-strong);
+}
+.prose .message-meta .time {
+    color: var(--text-muted);
+}
+.prose .message-meta .time::before {
+    content: '//';
+    margin: 0 0.6em;
+    color: var(--text-faint);
+}
+.prose .message-body {
+    margin-top: var(--s-1);
+}
+.prose .message-body > * + * {
+    margin-top: 0.8em;
+}

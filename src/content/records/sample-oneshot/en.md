@@ -27,6 +27,22 @@ Redacted text ||placeholder classified content|| is revealed on hover or tap. Th
 > [!transcript]- A record folded at first
 > A minus sign after the type: closed at first, click the title to open it.
 
+> [!poem] Placeholder poem title
+> The first line of the first stanza
+> The second line of the first stanza
+>
+> The first line of the second stanza
+> The second line of the second stanza
+
+> [!dialogue] Placeholder channel
+> [A-001 // Sample person A | 0000-00-00 00:02:11]
+> The first message. The speaker goes in square brackets, an optional time after the bar.
+>
+> [B-002 // Sample person B | 0000-00-00 00:02:13]
+> The second message.
+>
+> A paragraph without brackets belongs to the message above.
+
 ---
 
 `0000-00-00 02:00`

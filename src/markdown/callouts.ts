@@ -14,7 +14,13 @@
 //         <div class="callout-body">…</div>
 //     </aside>
 // A foldable callout uses <details> and <summary> instead of <aside> and <p>.
+// Two types have their own layout instead of a box: [!poem] and [!dialogue].
 import { element, walk, type MdNode } from './tree';
+import { poem } from './poems';
+import { dialogue } from './dialogues';
+
+// Types with their own layout instead of the box (see poems.ts, dialogues.ts).
+const special: Record<string, (title: MdNode[], body: MdNode[]) => MdNode> = { poem, dialogue };
 
 const head = /^\[!([a-z0-9-]+)\]([+-]?)[ \t]*/i;
 
@@ -53,6 +59,13 @@ export function callouts(tree: MdNode) {
         const body: MdNode[] = [];
         if (restNodes.some((n) => n.type !== 'text' || n.value!.trim())) body.push({ type: 'paragraph', children: restNodes });
         body.push(...node.children!.slice(1));
+
+        if (special[type]) {
+            const out = special[type](titleNodes, body);
+            node.data = out.data;
+            node.children = out.children;
+            return false;
+        }
 
         const foldable = fold !== '';
         const label = element('span', { className: ['callout-type'] }, [{ type: 'text', value: type.toUpperCase() }]);
