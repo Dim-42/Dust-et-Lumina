@@ -22,7 +22,8 @@
 // Called by callouts.ts, which has already split the title from the body.
 import { element, type MdNode } from './tree';
 
-const header = /^\[([^\]|]+?)\s*(?:\|\s*([^\]]+?))?\s*\][ \t]*(?:\n|$)/;
+// \r?\n: files saved on Windows end their lines with \r\n.
+const header = /^\[([^\]|]+?)\s*(?:\|\s*([^\]]+?))?\s*\][ \t]*(?:\r?\n|$)/;
 
 interface Message {
     speaker: string;

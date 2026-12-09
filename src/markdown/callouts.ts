@@ -44,7 +44,8 @@ export function callouts(tree: MdNode) {
         for (const child of first.children!) {
             if (inTitle && child.type === 'text' && child.value!.includes('\n')) {
                 const at = child.value!.indexOf('\n');
-                if (at > 0) titleNodes.push({ type: 'text', value: child.value!.slice(0, at) });
+                const titleText = child.value!.slice(0, at).replace(/\r$/, '');   // \r: Windows line ends
+                if (titleText) titleNodes.push({ type: 'text', value: titleText });
                 restNodes.push({ type: 'text', value: child.value!.slice(at + 1) });
                 inTitle = false;
             } else if (inTitle) {

@@ -18,7 +18,7 @@ import { element, replaceInText, type MdNode } from './tree';
 
 export function poem(title: MdNode[], body: MdNode[]): MdNode {
     // In Markdown a single line break is just a space; in a poem it is a line.
-    for (const block of body) replaceInText(block, /\n/g, () => ({ type: 'break' }));
+    for (const block of body) replaceInText(block, /\r?\n/g, () => ({ type: 'break' }));
     const head = title.length ? [element('p', { className: ['poem-title'] }, title)] : [];
     return element('div', { className: ['poem'] }, [...head, ...body]);
 }
