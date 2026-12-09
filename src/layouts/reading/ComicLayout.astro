@@ -37,7 +37,7 @@ const untranslated = contentLang !== lang;
 const textLang = htmlLang[contentLang];
 ---
 
-<BaseLayout lang={lang} title={title} description={summary} current="records">
+<BaseLayout lang={lang} title={title} description={summary} current="records" image={pages[0]}>
     {untranslated && <meta slot="head" name="robots" content="noindex" />}
 
     <article class="comic">

@@ -30,7 +30,7 @@ const textLang = htmlLang[contentLang];
 const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];   // subtitle = title in the other language
 ---
 
-<BaseLayout lang={lang} title={data.title} description={data.summary} current="intel">
+<BaseLayout lang={lang} title={data.title} description={data.summary} current="intel" image={data.images[0]}>
     {untranslated && <meta slot="head" name="robots" content="noindex" />}
 
     <article class="intel-item">

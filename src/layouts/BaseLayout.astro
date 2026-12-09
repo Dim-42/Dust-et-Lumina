@@ -13,6 +13,7 @@ import '@fontsource-variable/jetbrains-mono';
 // Accent
 import '@fontsource-variable/orbitron';
 
+import { getImage } from 'astro:assets';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { url } from '../utils/url';
@@ -30,6 +31,8 @@ interface Props {
     lang: Lang;            // the page's language, from the [lang] route
     current?: SectionKey;  // which section this page belongs to, for the navigation
     overlayHeader?: boolean;   // homepage only: transparent header over the hero
+    image?: ImageMetadata;     // picture for link previews; the site's default picture if left out
+    searchable?: boolean;      // false: left out of the site search (Pagefind)
 }
 
 const {
@@ -38,12 +41,22 @@ const {
     lang,
     current,
     overlayHeader = false,
+    image,
+    searchable = true,
 } = Astro.props;
 
 const t = useTranslations(lang);
 const siteName = t('site.name');
 const fullTitle = title ? `${title} · ${siteName}` : siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Link previews (Open Graph): what a chat app or social site shows when a
+// link to this page is shared. The picture must be an absolute address.
+const ogLocale: Record<Lang, string> = { zh: 'zh_CN', en: 'en_US' };
+const ogImage = image
+    ? { src: (await getImage({ src: image, width: 1200, format: 'jpg' })).src, width: undefined, height: undefined }
+    : { src: url('og-default.png'), width: 1200, height: 630 };
+const ogImageUrl = new URL(ogImage.src, Astro.site);
 ---
 
 <!doctype html>
@@ -60,16 +73,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         {langs.map((l) => (
             <link rel="alternate" hreflang={htmlLang[l]} href={new URL(translatePath(Astro.url.pathname, l), Astro.site)} />
         ))}
+
+        <!-- Link previews -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:title" content={title ?? siteName} />
+        <meta property="og:description" content={description ?? t('site.description')} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:locale" content={ogLocale[lang]} />
+        {langs.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+        <meta property="og:image" content={ogImageUrl} />
+        {ogImage.width && <meta property="og:image:width" content={String(ogImage.width)} />}
+        {ogImage.height && <meta property="og:image:height" content={String(ogImage.height)} />}
+        <meta name="twitter:card" content="summary_large_image" />
+
         <slot name="head" />
     </head>
     <body>
 
         <SiteHeader lang={lang} current={current} overlay={overlayHeader} />
 
-        <main id="main">
+        <!-- data-pagefind-body: only the main content goes into the search index -->
+        <main id="main" data-pagefind-body={searchable ? '' : undefined}>
             <slot />
         </main>
 
         <SiteFooter lang={lang} />
     </body>
-</html>
+</html>

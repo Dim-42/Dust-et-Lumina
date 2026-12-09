@@ -35,7 +35,7 @@ const chapters = work.chapters.map((chapter) => {
 });
 ---
 
-<BaseLayout lang={lang} title={data.title} description={data.summary} current="records">
+<BaseLayout lang={lang} title={data.title} description={data.summary} current="records" image={data.cover}>
     {untranslated && <meta slot="head" name="robots" content="noindex" />}
 
     <article class="work">

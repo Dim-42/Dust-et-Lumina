@@ -28,7 +28,7 @@ const other = langs.find((l) => l !== lang)!;
 const subtitle = data.title[other] && title.translated ? localize(data.title, other) : undefined;
 ---
 
-<BaseLayout lang={lang} title={title.text} description={caption?.text} current="gallery">
+<BaseLayout lang={lang} title={title.text} description={caption?.text} current="gallery" image={data.image}>
     <article class="gallery-item">
         <header class="gallery-head">
             <p class="label">

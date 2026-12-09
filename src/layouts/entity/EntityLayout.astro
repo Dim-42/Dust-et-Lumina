@@ -32,7 +32,7 @@ const subtitleLang = htmlLang[langs.find((l) => l !== contentLang)!];   // subti
 const categoryLabel = data.category ? t(`category.${section}.${data.category}` as Parameters<typeof t>[0]) : undefined;
 ---
 
-<BaseLayout lang={lang} title={data.title} description={data.summary} current={section}>
+<BaseLayout lang={lang} title={data.title} description={data.summary} current={section} image={data.portrait}>
     {untranslated && <meta slot="head" name="robots" content="noindex" />}
 
     <article class="entity">

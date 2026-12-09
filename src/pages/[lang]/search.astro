@@ -1,0 +1,101 @@
+---
+// Site search, powered by Pagefind. After `astro build`, Pagefind reads the
+// built pages in dist/ and writes a search index to dist/pagefind/ (see the
+// build script in package.json). Only the <main> of each page is indexed, and
+// each language has its own index, chosen from the page's lang.
+// The index does not exist in `npm run dev`; the page then shows a note.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { langs, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/ui';
+import { url } from '../../utils/url';
+
+export function getStaticPaths() {
+    return langs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const bundle = url('pagefind/');
+---
+
+<BaseLayout lang={lang} title={t('search.title')} searchable={false}>
+    <section class="search">
+        <header class="search-head">
+            <p class="label">SEARCH<span class="sep">//</span>INDEX</p>
+            <h1>{t('search.title')}</h1>
+        </header>
+        <div id="search" data-bundle={bundle}></div>
+        <p class="note" data-unavailable hidden>{t('search.unavailable')}</p>
+    </section>
+</BaseLayout>
+
+<script>
+    // Loads Pagefind's ready-made search box from the built index. Loaded at
+    // run time, not bundled, because the files only exist after the build.
+    const box = document.getElementById('search')!;
+    const bundle = box.dataset.bundle!;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = `${bundle}pagefind-ui.css`;
+    document.head.append(css);
+
+    const script = document.createElement('script');
+    script.src = `${bundle}pagefind-ui.js`;
+    script.onload = () => {
+        // @ts-expect-error: PagefindUI is defined by the script above
+        new PagefindUI({ element: '#search', bundlePath: bundle, showSubResults: true, resetStyles: false });
+        // ?q=... in the address starts a search right away
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) {
+            const input = box.querySelector<HTMLInputElement>('input');
+            if (input) {
+                input.value = q;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+    };
+    script.onerror = () => {
+        document.querySelector<HTMLElement>('[data-unavailable]')!.hidden = false;
+    };
+    document.head.append(script);
+</script>
+
+<style>
+    .search {
+        width: 100%;
+        max-width: calc(var(--measure) + 2 * var(--s-6));
+        margin: 0 auto;
+        padding: var(--s-9) var(--s-6) 0;
+    }
+    .search-head {
+        display: grid;
+        gap: var(--s-3);
+        margin-bottom: var(--s-7);
+    }
+    h1 {
+        font-size: var(--fs-h1);
+    }
+
+    /* Pagefind's own search box, in the site's colours. Kept plain for now. */
+    #search {
+        --pagefind-ui-scale: 0.9;
+        --pagefind-ui-primary: var(--signal);
+        --pagefind-ui-text: var(--text);
+        --pagefind-ui-background: var(--surface-1);
+        --pagefind-ui-border: var(--line-strong);
+        --pagefind-ui-tag: var(--surface-1);
+        --pagefind-ui-border-width: 1px;
+        --pagefind-ui-border-radius: 0;
+        --pagefind-ui-font: var(--font-body);
+    }
+    #search :global(mark) {
+        background: var(--signal-dim);
+        color: var(--text-strong);
+    }
+
+    @media (max-width: 700px) {
+        .search {
+            padding: var(--s-8) var(--s-5) 0;
+        }
+    }
+</style>

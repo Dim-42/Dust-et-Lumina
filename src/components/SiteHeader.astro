@@ -11,6 +11,7 @@ import { useTranslations } from '../i18n/ui';
 import type { Lang } from '../i18n/config';
 import { url } from '../utils/url';
 import LangSwitch from './LangSwitch.astro';
+import HeaderSearch from './HeaderSearch.astro';
 import SiteMenu from './SiteMenu.astro';
 
 interface Props {
@@ -67,6 +68,7 @@ const t = useTranslations(lang);
     </nav>
 
     <div class="controls">
+        <HeaderSearch lang={lang} />
         <LangSwitch lang={lang} />
         <button class="menu-button label" type="button" data-menu-open aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu">
             <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="0" y="0" width="4" height="4" /><rect x="6" y="0" width="4" height="4" /><rect x="0" y="6" width="4" height="4" /><rect x="6" y="6" width="4" height="4" /></svg>

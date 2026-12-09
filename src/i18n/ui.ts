@@ -3,7 +3,7 @@ import { defaultLang, type Lang } from './config';
 // Interface strings: short, fixed text that is not content.
 // Every key must exist in zh; en may leave a key out and fall back to zh.
 // Wayfinding and status labels (*.back, record.prev / next / index,
-// work.status.*, chronology.reset) are English in both languages on purpose,
+// work.status.*, chronology.reset, search.all) are English in both languages on purpose,
 // like the other mono labels; only their meaning is shared.
 export const ui = {
     zh: {
@@ -113,8 +113,19 @@ export const ui = {
 
         'footer.motto': 'Dust et Lumina',
         'footer.about': '关于',
+        'footer.search': '搜索',
 
         'page.untranslated': '本页暂无中文版本，以下为英文版本。',
+
+        'notfound.title': '页面不存在',
+        'notfound.message': '这个地址没有对应的页面。它可能已经移动，或者链接写错了。',
+        'notfound.home': '返回首页',
+
+        'search.title': '搜索',
+        'search.placeholder': '输入关键词',
+        'search.none': '没有找到结果。',
+        'search.all': 'All results',
+        'search.unavailable': '搜索只在构建后的网站上可用（npm run build 之后用 npm run preview 预览）。'
     },
     en: {
         'site.name': 'Dust et Lumina',
@@ -223,8 +234,19 @@ export const ui = {
 
         'footer.motto': 'Dust et Lumina',
         'footer.about': 'About',
+        'footer.search': 'Search',
 
         'page.untranslated': 'This page has no English version yet. The Chinese version follows.',
+
+        'notfound.title': 'Page not found',
+        'notfound.message': 'Nothing lives at this address. It may have moved, or the link may be wrong.',
+        'notfound.home': 'Back to home',
+
+        'search.title': 'Search',
+        'search.placeholder': 'Type to search',
+        'search.none': 'No results.',
+        'search.all': 'All results',
+        'search.unavailable': 'Search works only on the built site (run npm run build, then npm run preview).'
     },
 } as const;
 

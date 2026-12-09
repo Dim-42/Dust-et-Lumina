@@ -1,0 +1,230 @@
+---
+// Search in the header: a magnifier button at the top right. It opens a small
+// box: typing shows the first few results from the Pagefind index right away,
+// Enter (or "All results") opens the full search page with the same words.
+// Without JavaScript the button is a plain link to the search page, and the box
+// is an ordinary form that goes there.
+// The index exists only in the built site (npm run build), not in npm run dev.
+import { useTranslations } from '../i18n/ui';
+import type { Lang } from '../i18n/config';
+import { url } from '../utils/url';
+
+interface Props {
+    lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const searchHref = url(`${lang}/search/`);
+---
+
+<div class="header-search" data-bundle={url('pagefind/')}>
+    <a class="search-toggle" href={searchHref} aria-label={t('search.title')} aria-expanded="false" aria-controls="header-search-box">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" /><line x1="10.2" y1="10.2" x2="15" y2="15" /></svg>
+    </a>
+    <div class="search-box" id="header-search-box" hidden>
+        <form action={searchHref} method="get" role="search">
+            <input type="search" name="q" placeholder={t('search.placeholder')} aria-label={t('search.title')} autocomplete="off" />
+        </form>
+        <ul class="results" data-results></ul>
+        <p class="note empty" data-empty hidden>{t('search.none')}</p>
+        <a class="label all" href={searchHref} data-all>{t('search.all')}</a>
+    </div>
+</div>
+
+<script>
+    // One header per page, so one search box.
+    const root = document.querySelector<HTMLElement>('.header-search');
+    const toggle = root?.querySelector<HTMLAnchorElement>('.search-toggle');
+    const box = root?.querySelector<HTMLElement>('.search-box');
+    const form = box?.querySelector('form');
+    const input = box?.querySelector('input');
+    const list = box?.querySelector<HTMLElement>('[data-results]');
+    const empty = box?.querySelector<HTMLElement>('[data-empty]');
+    const all = box?.querySelector<HTMLAnchorElement>('[data-all]');
+
+    if (root && toggle && box && form && input && list && empty && all) {
+        const searchHref = toggle.href;
+        const isOpen = () => !box.hidden;
+        const setOpen = (open: boolean) => {
+            box.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+            if (open) input.focus();
+        };
+        toggle.addEventListener('click', (event) => {
+            event.preventDefault();            // with JavaScript the button opens the box instead
+            setOpen(!isOpen());
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && isOpen()) {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+        document.addEventListener('click', (event) => {
+            if (isOpen() && !root.contains(event.target as Node)) setOpen(false);
+        });
+
+        // Pagefind is loaded the first time something is typed.
+        type Result = { data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> };
+        type Pagefind = { debouncedSearch: (q: string) => Promise<{ results: Result[] } | null> };
+        let pagefind: Promise<Pagefind | null> | undefined;
+        const load = () =>
+            (pagefind ??= import(/* @vite-ignore */ `${root.dataset.bundle}pagefind.js`)
+                .then(async (module) => {
+                    await module.init();
+                    return module as Pagefind;
+                })
+                .catch(() => null));          // no index (npm run dev): Enter still opens the search page
+
+        input.addEventListener('input', async () => {
+            const q = input.value.trim();
+            all.href = q ? `${searchHref}?q=${encodeURIComponent(q)}` : searchHref;
+            if (!q) {
+                list.replaceChildren();
+                empty.hidden = true;
+                return;
+            }
+            const search = await (await load())?.debouncedSearch(q);
+            if (!search || input.value.trim() !== q) return;   // no index, or newer words typed meanwhile
+            const results = await Promise.all(search.results.slice(0, 5).map((r) => r.data()));
+            list.replaceChildren(
+                ...results.map((r) => {
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = r.url;
+                    const title = document.createElement('span');
+                    title.className = 'result-title';
+                    title.textContent = r.meta.title ?? r.url;
+                    const excerpt = document.createElement('span');
+                    excerpt.className = 'result-excerpt';
+                    excerpt.innerHTML = r.excerpt;   // Pagefind's excerpt: page text with <mark> around the match
+                    a.append(title, excerpt);
+                    li.append(a);
+                    return li;
+                })
+            );
+            empty.hidden = results.length > 0;
+        });
+    }
+</script>
+
+<style>
+    .header-search {
+        position: relative;
+        display: flex;
+    }
+    .search-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 26px;
+        border: 1px solid var(--line-strong);
+        color: var(--text-muted);
+        transition: color 150ms ease, background-color 150ms ease;
+    }
+    .search-toggle:hover,
+    .search-toggle[aria-expanded='true'] {
+        background: var(--fill-hover);
+        color: var(--text-strong);
+    }
+    .search-toggle svg {
+        width: 12px;
+        height: 12px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+    }
+
+    /* ---------- The box under the button ---------- */
+    .search-box {
+        position: absolute;
+        top: calc(100% + var(--s-3));
+        right: 0;
+        z-index: 30;
+        display: grid;
+        gap: var(--s-3);
+        width: 360px;
+        padding: var(--s-3);
+        border: 1px solid var(--line-strong);
+        background: var(--surface-1);
+    }
+    .search-box[hidden] {
+        display: none;
+    }
+    input {
+        width: 100%;
+        padding: 6px 10px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface-0);
+        color: var(--text-strong);
+        font: inherit;
+        font-size: var(--fs-small);
+    }
+    input:focus {
+        outline: 1px solid var(--signal);
+        outline-offset: 0;
+    }
+    /* The results are created by the script, so their rules use :global() */
+    .results {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .results:empty {
+        display: none;
+    }
+    .results :global(a) {
+        display: grid;
+        gap: 2px;
+        padding: var(--s-2);
+        border-bottom: 0;
+    }
+    .results :global(a:hover),
+    .results :global(a:focus-visible) {
+        background: var(--fill-hover);
+    }
+    .results :global(.result-title) {
+        font-size: var(--fs-small);
+        color: var(--text-strong);
+    }
+    .results :global(.result-excerpt) {
+        font-size: var(--fs-label);
+        line-height: 1.6;
+        color: var(--text-muted);
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    .results :global(mark) {
+        background: var(--signal-dim);
+        color: var(--text-strong);
+    }
+    .empty {
+        font-size: var(--fs-label);
+    }
+    .all {
+        justify-self: end;
+        border-bottom: 1px solid var(--link-underline);
+    }
+    .all:hover {
+        border-bottom-color: var(--signal);
+    }
+
+    /* Narrow screens: the box spans the screen under the header */
+    @media (max-width: 700px) {
+        .header-search {
+            position: static;
+        }
+        .search-box {
+            position: fixed;
+            top: 56px;
+            left: var(--s-4);
+            right: var(--s-4);
+            width: auto;
+        }
+    }
+</style>
