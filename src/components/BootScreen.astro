@@ -1,8 +1,10 @@
 ---
 // Loading screen shown once per browser session when a reader enters the homepage.
 // Stages: credential (a password types itself) -> verifying (rotating HUD and a
-// turning wireframe cube) -> access granted (text swapped in place) -> fade out.
-// A click or any key skips straight to the fade.
+// turning wireframe cube) -> access granted (text decodes in place) -> exit (the
+// HUD switches off, the horizontal crosshair stretches into a line across the
+// screen, and the screen parts along it onto the homepage).
+// A click or any key skips straight to the exit.
 // Readers who ask for reduced motion, readers without JavaScript, search engines
 // and the site search never see it: it only appears when the script below says so.
 import { boot } from '../config/boot';
@@ -60,6 +62,9 @@ function arcPath(r: number, [from, to]: Arc): string {
 </script>
 
 <div class="boot" id="boot" data-stage="cred" aria-hidden="true">
+    <!-- The screen's background, as two halves that part along the beam at the exit -->
+    <div class="shutter top"><i></i></div>
+    <div class="shutter bottom"><i></i></div>
     <div class="stage">
         <!-- Stage 1: credential. --y is the vertical centre of each row on the sketch -->
         <div class="cred">
@@ -95,9 +100,15 @@ function arcPath(r: number, [from, to]: Arc): string {
                     <g class="ring" data-spin={group.spin}>
                         {rings
                             .filter((ring) => ring.group === i)
-                            .flatMap((ring) => ring.arcs.map((arc) => <path class={ring.kind} d={arcPath(ring.r, arc)} />))}
+                            .flatMap((ring) => ring.arcs.map((arc) => (
+                                <path class={ring.kind} d={arcPath(ring.r, arc)} data-r={ring.r} data-from={arc[0]} data-to={arc[1]} />
+                            )))}
                     </g>
                 ))}
+                <!-- Transition only: the password underline becoming the horizontal crosshair -->
+                <g class="morph" id="boot-morph">
+                    <line /><line />
+                </g>
                 </g>
             </svg>
             <p class="at hud-version" style="--y: 558">{boot.version}</p>
@@ -105,6 +116,8 @@ function arcPath(r: number, [from, to]: Arc): string {
             <p class="at hud-state" style="--y: 634" data-granted={boot.granted}>{boot.verifying}</p>
         </div>
     </div>
+    <!-- Exit only: the horizontal crosshair stretched across the screen -->
+    <div class="beam" id="boot-beam"><span></span><span></span></div>
 </div>
 
 <style>
@@ -120,19 +133,82 @@ function arcPath(r: number, [from, to]: Arc): string {
         inset: 0;
         z-index: 1000;
         overflow: hidden;
-        background: var(--surface-0);
         color: var(--text);
         font-family: var(--font-accent);
         font-weight: 400;
         cursor: default;
         user-select: none;
-        transition: opacity var(--fade-out) ease;
-        --fade-out: 900ms;   /* keep in step with FADE_OUT in the script */
         /* One sketch pixel: the 1920 x 1200 sketch fitted to the screen, never smaller than 0.5px (a 390px phone still fits the ticks) */
         --u: max(0.5px, min(calc(100vw / 1920), calc(100vh / 1200)));
     }
-    .boot[data-stage='out'] {
+
+    /* The background halves; each overlaps the middle by 1px so no seam shows */
+    .shutter {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: calc(50% + 1px);
+        background: var(--surface-0);
+        transition: transform var(--open) cubic-bezier(0.7, 0, 0.3, 1);
+        --open: 380ms;       /* keep in step with OPEN in the script */
+    }
+    .shutter.top {
+        top: 0;
+    }
+    .shutter.bottom {
+        bottom: 0;
+    }
+    .boot[data-stage='out'] .shutter.top {
+        transform: translateY(-100%);
+    }
+    .boot[data-stage='out'] .shutter.bottom {
+        transform: translateY(100%);
+    }
+    .boot[data-stage='out'] .stage {
+        visibility: hidden;
+    }
+    /* The edge of each half, a grey-white line once the cyan beam splits in two */
+    .shutter i {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: var(--beam);
+        background: var(--text);
         opacity: 0;
+    }
+    .shutter.top i {
+        bottom: 1px;
+    }
+    .shutter.bottom i {
+        top: 1px;
+    }
+
+    /* The beam: two segments on the horizontal centre line, placed by the script
+       through --gap (half the gap in the middle) and --half (half the full length) */
+    .beam {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        visibility: hidden;
+        --gap: 0px;
+        --half: 0px;
+    }
+    .beam span {
+        position: absolute;
+        top: 0;
+        width: calc(var(--half) - var(--gap));
+        height: var(--beam);
+        transform: translateY(-50%);
+        background: var(--text-faint);
+    }
+    .beam span:first-child {
+        right: var(--gap);
+    }
+    .beam span:last-child {
+        left: var(--gap);
+    }
+    .boot {
+        --beam: max(1px, calc(1.68 * var(--u)));   /* the ticks' 1.5 stroke, scaled by ringScale */
     }
 
     /* The sketch canvas, centred on the screen */
@@ -148,7 +224,6 @@ function arcPath(r: number, [from, to]: Arc): string {
     .hud {
         position: absolute;
         inset: 0;
-        transition: opacity 250ms ease;
     }
     .boot:not([data-stage='cred']) .cred,
     .boot[data-stage='cred'] .hud {
@@ -210,14 +285,14 @@ function arcPath(r: number, [from, to]: Arc): string {
         gap: calc(12.9 * var(--u));
     }
     .dots :global(i) {
-        width: calc(12 * var(--u));
-        height: calc(12 * var(--u));
+        width: calc(10 * var(--u));
+        height: calc(10 * var(--u));
         border-radius: 50%;
         background: var(--text);
     }
     .caret {
         width: max(1px, calc(2 * var(--u)));
-        height: calc(62 * var(--u));
+        height: calc(45 * var(--u));
         background: var(--signal);
         animation: blink 1s steps(1) infinite;
     }
@@ -262,6 +337,13 @@ function arcPath(r: number, [from, to]: Arc): string {
     .bright {
         stroke: var(--text-strong);
         stroke-width: 3;
+    }
+    .morph {
+        display: none;
+    }
+    .morph line {
+        stroke: var(--text-faint);
+        stroke-width: 1.5;
     }
     .main {
         stroke: var(--text-muted);
@@ -315,16 +397,6 @@ function arcPath(r: number, [from, to]: Arc): string {
     .boot[data-stage='granted'] .hud-state {
         color: var(--signal);
     }
-    /* VERIFYING -> ACCESS GRANTED: the two changing lines fade out, swap, fade back in */
-    .hud-main,
-    .hud-state {
-        transition: opacity var(--swap) ease;
-        --swap: 400ms;       /* keep in step with SWAP in the script */
-    }
-    .boot.swapping .hud-main,
-    .boot.swapping .hud-state {
-        opacity: 0;
-    }
 </style>
 
 <script>
@@ -336,14 +408,17 @@ function arcPath(r: number, [from, to]: Arc): string {
         run(root);
     }
 
-    // Length of the final fade, in ms; keep in step with --fade-out in the style
-    const FADE_OUT = 900;
+    // How long the two halves take to part, in ms; keep in step with --open in the style
+    const OPEN = 380;
 
     function run(root: HTMLElement) {
         const timers: number[] = [];
         const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
         let frame = 0;
         let ended = false;
+        let lockRequested = false;         // set when access is granted; the tick loop reads it
+        let lockAt: number | null = null;  // seconds into the loop when the rings started to lock
+        const LOCK = 0.4;
 
         // ---------- Stage 1: the password types itself at an uneven pace (about 2.9 s) ----------
         const dots = document.getElementById('boot-dots')!;
@@ -354,44 +429,293 @@ function arcPath(r: number, [from, to]: Arc): string {
             later(t, () => dots.append(document.createElement('i')));
         }
 
-        // ---------- Stage 2: verifying ----------
-        const verifyAt = t + 500;
-        later(verifyAt, () => {
+        // ---------- Stage 1 -> 2: submit, collapse, underline becomes the crosshair, HUD boots ----------
+        const T = t + 250;                 // a short beat after the last dot
+        const ringScale = 1.12;            // keep in step with ringScale above
+        later(T, () => submit());
+        later(T + 250, () => collapse());
+        const morphAt = T + 560;
+        later(morphAt, () => {
             root.dataset.stage = 'hud';
+            hideHud();
             frame = requestAnimationFrame(tick);
+            morph();
         });
+        const MOVE = 180;                  // underline to the centre, stretched to the crosshair
+        const SPLIT = 160;                 // its middle opens up, leaving the two horizontal ticks
+        later(morphAt + MOVE, () => {
+            texts[0].style.visibility = 'visible';
+            decode(texts[1], 320);
+        });
+        const bootAt = morphAt + MOVE + SPLIT;
+        later(bootAt, () => bootHud());
+        const verifyAt = bootAt + 400;     // VERIFYING is lit; the waiting starts here
 
-        // ---------- Stage 3: access granted, swapped in place ----------
-        // The changing lines fade out (SWAP), the text changes, they fade back in (SWAP)
-        const SWAP = 400;
-        const grantedAt = verifyAt + 1800;
-        later(grantedAt, () => root.classList.add('swapping'));
-        later(grantedAt + SWAP, () => {
-            root.dataset.stage = 'granted';
-            root.querySelectorAll<HTMLElement>('[data-granted]').forEach((el) => {
-                el.textContent = el.dataset.granted!;
+        // Step 1: the caret stops, the underline flashes, the dots are read one by one
+        function submit() {
+            const caret = root.querySelector<HTMLElement>('.caret')!;
+            caret.style.animation = 'none';
+            caret.style.opacity = '1';
+            const line = root.querySelector<HTMLElement>('.underline span')!;
+            line.animate(
+                [faint, signal, faint, signal, faint].map((background) => ({ background, easing: 'steps(1, end)' })),
+                { duration: 200 },
+            );
+            dots.querySelectorAll<HTMLElement>('i').forEach((dot, i) => {
+                later(i * 15, () => (dot.style.background = 'var(--signal)'));
             });
-            root.classList.remove('swapping');
+        }
+        const faint = 'var(--text-faint)';
+        const signal = 'var(--signal)';
+
+        // Step 2: the rows switch off from top to bottom; only the underline stays
+        function collapse() {
+            const rows = [...root.querySelectorAll<HTMLElement>('.cred > .at:not(.underline)')];
+            rows.forEach((row, i) => later(i * 30, () => flicker(row, false)));
+        }
+
+        // Step 3: the underline moves to the centre and stretches to the width of the
+        // horizontal crosshair; then its middle opens up from the centre outwards,
+        // so only the two horizontal ticks are left
+        function morph() {
+            const group = document.getElementById('boot-morph')!;
+            const [left, right] = [...group.querySelectorAll('line')];
+            const y0 = (706 - 600) / ringScale;            // the underline's height, in ring units
+            const half0 = 525 / 2 / ringScale;             // half its width
+            const [inner, outer] = tickH;
+            const draw = (y: number, gap: number, half: number) => {
+                left.setAttribute('x1', String(-half));
+                left.setAttribute('x2', String(-gap));
+                right.setAttribute('x1', String(gap));
+                right.setAttribute('x2', String(half));
+                [left, right].forEach((l) => {
+                    l.setAttribute('y1', String(y));
+                    l.setAttribute('y2', String(y));
+                });
+            };
+            group.style.display = 'inline';
+            tween(MOVE, (p) => draw(y0 * (1 - p), 0, half0 + (outer - half0) * p));
+            later(MOVE, () => tween(SPLIT, (p) => draw(0, inner * p, outer)));
+        }
+
+        // Step 4: the horizontal ticks take over from the underline, the vertical ticks
+        // slide in, the rings draw on from the inside out, the cube switches on,
+        // VERIFYING switches on once LOGGING IN has decoded
+        const arcs = [...root.querySelectorAll<SVGPathElement>('.ring path')];
+        const ticks = [...root.querySelectorAll<SVGLineElement>('.ticks line')];
+        const polyGroup = root.querySelector<SVGGElement>('.poly')!;
+        const texts = ['.hud-version', '.hud-main', '.hud-state'].map((sel) => root.querySelector<HTMLElement>(sel)!);
+        const tickH = [240, 330];          // keep in step with tickH above
+        function hideHud() {
+            arcs.forEach((path) => path.setAttribute('d', ''));
+            ticks.forEach((tickLine) => (tickLine.style.visibility = 'hidden'));
+            polyGroup.style.visibility = 'hidden';
+            texts.forEach((el) => (el.style.visibility = 'hidden'));
+        }
+        function bootHud() {
+            document.getElementById('boot-morph')!.style.display = 'none';
+            // Draw order: by radius, inside out
+            const radii = [...new Set(arcs.map((path) => Number(path.dataset.r)))].sort((x, y) => x - y);
+            arcs.forEach((path) => {
+                const r = Number(path.dataset.r);
+                const from = Number(path.dataset.from);
+                const span = (((Number(path.dataset.to) - from) % 360) + 360) % 360 || 360;
+                const order = radii.indexOf(r) + (path.classList.contains('dot') ? 1 : 0);
+                later(order * 40, () => tween(260, (p) => path.setAttribute('d', arc(r, from, from + span * p))));
+            });
+            // Horizontal ticks are already in place (they were the underline); vertical ones slide in
+            ticks.forEach((tickLine, i) => {
+                tickLine.style.visibility = 'visible';
+                if (i >= 2) return;
+                const dy = i === 0 ? -1 : 1;
+                tickLine.animate(
+                    [{ transform: `translate(0, ${dy * 40}px)`, opacity: 0 }, { transform: 'translate(0, 0)', opacity: 1 }],
+                    { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+                );
+            });
+            later(80, () => flicker(polyGroup, true));
+            later(160, () => flicker(texts[2], true));
+        }
+
+        // Switch an element on or off with two quick flashes
+        function flicker(el: HTMLElement | SVGElement, on: boolean) {
+            el.style.visibility = 'visible';
+            const frames = on ? [0, 1, 0, 1] : [1, 0, 1, 0];
+            const anim = el.animate(frames.map((o) => ({ opacity: o, easing: 'steps(1, end)' })), { duration: 120 });
+            if (!on) anim.onfinish = () => (el.style.visibility = 'hidden');
+        }
+
+        // Show text as random characters that lock into the real ones from left to right
+        function decode(el: HTMLElement, ms: number) {
+            const text = el.textContent!;
+            const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            el.style.visibility = 'visible';
+            tween(ms, (p) => {
+                const locked = Math.floor(p * text.length);
+                el.textContent = [...text]
+                    .map((c, i) => (i < locked || c === ' ' ? c : pool[Math.floor(Math.random() * pool.length)]))
+                    .join('');
+            }, true);   // linear: every letter gets the same time to lock
+        }
+
+        // Run fn(p) every frame with p going from 0 to 1 over ms (ease-out, or linear)
+        // A tween started before the exit stops as soon as the exit begins
+        function tween(ms: number, fn: (p: number) => void, linear = false) {
+            const t0 = performance.now();
+            const forExit = ended;
+            const step = (now: number) => {
+                if (ended && !forExit) return;
+                const p = Math.min(1, (now - t0) / ms);
+                fn(linear ? p : 1 - (1 - p) * (1 - p));
+                if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Arc from angle a to angle b (degrees, clockwise from the top), either direction
+        function arc(r: number, a: number, b: number) {
+            const pt = (deg: number) => {
+                const x = (deg * Math.PI) / 180;
+                return `${(r * Math.sin(x)).toFixed(2)} ${(-r * Math.cos(x)).toFixed(2)}`;
+            };
+            const span = Math.abs(b - a);
+            if (span < 0.01) return '';
+            if (span >= 359.99) return `M ${pt(a)} A ${r} ${r} 0 1 1 ${pt(a + 180)} A ${r} ${r} 0 1 1 ${pt(a)}`;
+            return `M ${pt(a)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} ${b > a ? 1 : 0} ${pt(b)}`;
+        }
+
+        // ---------- Stage 3: access granted ----------
+        // The rings lock, both changing lines scramble together and lock into their new
+        // text at once, the state line turns from red to cyan, then the main ring and
+        // the horizontal ticks flash cyan once.
+        const DECODE = 500;
+        const grantedAt = verifyAt + 1500;
+        later(grantedAt, () => {
+            lockRequested = true;
+            const [main, state] = [texts[1], texts[2]];
+            swapText(main, main.dataset.granted!, DECODE);
+            swapText(state, state.dataset.granted!, DECODE);
+        });
+        later(grantedAt + DECODE, () => {
+            root.dataset.stage = 'granted';
+            confirmFlash();
         });
 
-        // ---------- Fade out, after ACCESS GRANTED has shown for 1.2 s ----------
-        later(grantedAt + 2 * SWAP + 1200, finish);
+        // ---------- Exit, after ACCESS GRANTED has shown for 1.2 s ----------
+        later(grantedAt + DECODE + 1200, finish);
 
-        // A click or any key skips to the fade
+        // Decode el's text into `to`: every letter stays random until the end, then all
+        // lock together. The line's length moves from the old to the new length meanwhile.
+        function swapText(el: HTMLElement, to: string, ms: number) {
+            const fromLength = el.textContent!.length;
+            const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            const random = () => pool[Math.floor(Math.random() * pool.length)];
+            tween(ms, (p) => {
+                const length = Math.round(fromLength + (to.length - fromLength) * Math.min(1, p * 2));
+                const chars = p >= 1 ? [...to] : Array.from({ length }, random);
+                el.textContent = chars.join('');
+            }, true);
+        }
+
+        // The main ring and the horizontal ticks turn cyan for a moment
+        function confirmFlash() {
+            const targets = [
+                ...root.querySelectorAll<SVGElement>('.ring path.main'),
+                ...[...root.querySelectorAll<SVGElement>('.ticks line')].slice(2),
+            ];
+            targets.forEach((el) => {
+                const base = getComputedStyle(el).stroke;
+                el.animate([{ stroke: 'var(--signal)' }, { stroke: 'var(--signal)', offset: 0.25 }, { stroke: base }], {
+                    duration: 450,
+                    easing: 'ease-out',
+                });
+            });
+        }
+
+        // A click or any key skips to the exit
         root.addEventListener('pointerdown', finish);
         window.addEventListener('keydown', finish);
 
+        // ---------- Exit ----------
+        // Step 1: the text and the cube switch off, the rings undraw from the outside in,
+        //         the vertical ticks slide away; only the horizontal ticks stay
+        //         (skipped from the credential stage: the whole form switches off instead)
+        // Step 2: the horizontal ticks become the beam: the gap between them closes and
+        //         both ends stretch to the edges of the screen
+        // Step 3: the beam flashes cyan
+        // Step 4: the screen parts along the beam, top half up and bottom half down,
+        //         each carrying half of the beam on its edge as it fades
+        const CLEAR = 240;
+        const STRETCH = 200;
+        const FLASH = 120;
         function finish() {
             if (ended) return;
             ended = true;
             timers.forEach(clearTimeout);
             window.removeEventListener('keydown', finish);
-            root.dataset.stage = 'out';
-            window.setTimeout(() => {
-                cancelAnimationFrame(frame);
-                document.documentElement.classList.remove('booting');
-                root.remove();
-            }, FADE_OUT);
+            root.removeEventListener('pointerdown', finish);
+
+            const inHud = root.dataset.stage !== 'cred';
+            const shown = (el: Element) => getComputedStyle(el).visibility === 'visible';
+            if (inHud) {
+                [...texts, polyGroup].filter(shown).forEach((el) => flicker(el, false));
+                const radii = [...new Set(arcs.map((path) => Number(path.dataset.r)))].sort((x, y) => y - x);
+                arcs.forEach((path) => {
+                    if (!path.getAttribute('d')) return;
+                    const r = Number(path.dataset.r);
+                    const from = Number(path.dataset.from);
+                    const span = (((Number(path.dataset.to) - from) % 360) + 360) % 360 || 360;
+                    const order = radii.indexOf(r) + (path.classList.contains('dot') ? 1 : 0);
+                    later(order * 30, () => tween(150, (p) => path.setAttribute('d', arc(r, from, from + span * (1 - p)))));
+                });
+                ticks.slice(0, 2).filter(shown).forEach((tickLine, i) => {
+                    const dy = i === 0 ? -1 : 1;
+                    tickLine.animate(
+                        [{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(0, ${dy * 40}px)`, opacity: 0 }],
+                        { duration: 160, easing: 'cubic-bezier(0.8, 0, 0.8, 0.2)', fill: 'forwards' },
+                    );
+                });
+            } else {
+                flicker(root.querySelector<HTMLElement>('.cred')!, false);
+            }
+
+            const beamAt = inHud ? CLEAR : 140;
+            later(beamAt, () => {
+                const beam = document.getElementById('boot-beam')!;
+                const u = Math.max(0.5, Math.min(innerWidth / 1920, innerHeight / 1200));
+                // Start from the horizontal ticks if they are showing, otherwise from a point
+                const fromTicks = inHud && ticks.slice(2).some(shown);
+                const gap0 = fromTicks ? tickH[0] * ringScale * u : 0;
+                const half0 = fromTicks ? tickH[1] * ringScale * u : 0;
+                const halfEnd = innerWidth / 2;
+                ticks.forEach((tickLine) => (tickLine.style.visibility = 'hidden'));
+                document.getElementById('boot-morph')!.style.display = 'none';
+                beam.style.visibility = 'visible';
+                tween(STRETCH, (p) => {
+                    beam.style.setProperty('--gap', `${gap0 * (1 - p)}px`);
+                    beam.style.setProperty('--half', `${half0 + (halfEnd - half0) * p}px`);
+                });
+                later(STRETCH, () => {
+                    beam.querySelectorAll('span').forEach((seg) => {
+                        seg.animate(
+                            [faint, signal, faint, signal].map((background) => ({ background, easing: 'steps(1, end)' })),
+                            { duration: FLASH, fill: 'forwards' },
+                        );
+                    });
+                });
+                later(STRETCH + FLASH, () => {
+                    beam.style.visibility = 'hidden';
+                    root.dataset.stage = 'out';
+                    root.querySelectorAll<HTMLElement>('.shutter i').forEach((edge) =>
+                        edge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN, easing: 'ease-in' }),
+                    );
+                    later(OPEN, () => {
+                        cancelAnimationFrame(frame);
+                        document.documentElement.classList.remove('booting');
+                        root.remove();
+                    });
+                });
+            });
         }
 
         // ---------- Rings and cube, one animation loop ----------
@@ -417,8 +741,20 @@ function arcPath(r: number, [from, to]: Arc): string {
             if (!start) start = now;
             const s = (now - start) / 1000;
 
-            for (const { g, spin } of rings) {
-                if (spin) g.setAttribute('transform', `rotate(${(s * spin * 360) % 360})`);
+            // Rings turn at their own speed until the lock; then each whips on to the
+            // next quarter turn at least 20 deg ahead and stops there (LOCK seconds)
+            if (lockRequested && lockAt === null) lockAt = s;
+            for (const ring of rings) {
+                if (!ring.spin) continue;
+                let angle = s * ring.spin * 360;
+                if (lockAt !== null) {
+                    const a0 = lockAt * ring.spin * 360;
+                    const dir = Math.sign(ring.spin);
+                    const target = dir > 0 ? Math.ceil((a0 + 20) / 90) * 90 : Math.floor((a0 - 20) / 90) * 90;
+                    const p = Math.min(1, (s - lockAt) / LOCK);
+                    angle = a0 + (target - a0) * (1 - Math.pow(1 - p, 3));
+                }
+                ring.g.setAttribute('transform', `rotate(${angle % 360})`);
             }
 
             // Turn around x, then y, then z
