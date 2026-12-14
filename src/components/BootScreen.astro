@@ -1,7 +1,7 @@
 ---
 // Loading screen shown once per browser session when a reader enters the homepage.
 // Stages: credential (a password types itself) -> verifying (rotating HUD and a
-// turning dodecahedron) -> access granted (text swapped in place) -> fade out.
+// turning wireframe cube) -> access granted (text swapped in place) -> fade out.
 // A click or any key skips straight to the fade.
 // Readers who ask for reduced motion, readers without JavaScript, search engines
 // and the site search never see it: it only appears when the script below says so.
@@ -14,11 +14,12 @@ import { boot } from '../config/boot';
 // spin: turns per second, negative is anticlockwise, 0 stays still.
 type Arc = [from: number, to: number];
 const rings: { r: number; arcs: Arc[]; kind: string; group: number }[] = [
-    // Ring 1 (innermost, turns anticlockwise): a dashed and a dotted pair
+    // Ring 1 (innermost, turns anticlockwise): a dashed pair
     { r: 160, arcs: [[247, 349], [67, 169]], kind: 'dash', group: 0 },
-    { r: 171, arcs: [[286, 330], [106, 150]], kind: 'dot', group: 0 },
-    // Ring 2 (turns clockwise): two bright arcs
-    { r: 183, arcs: [[336, 105], [151, 279]], kind: 'bright', group: 1 },
+    // Ring 2 (turns clockwise): two bright arcs, half a turn apart, and a short dotted arc
+    // in the middle of each gap between them, clear of both ends
+    { r: 183, arcs: [[336, 105], [156, 285]], kind: 'bright', group: 1 },
+    { r: 183, arcs: [[118, 143], [298, 323]], kind: 'dot', group: 1 },
     // Still rings
     { r: 206, arcs: [[0, 360]], kind: 'main', group: 2 },
     { r: 216, arcs: [[240, 300], [60, 120]], kind: 'thin', group: 2 },
@@ -29,6 +30,9 @@ const groups = [
     { spin: 1 / 14 },
     { spin: 0 },
 ];
+
+const ringScale = 1.12;
+
 // Crosshair ticks: [inner, outer] radius
 const tickH = [240, 330];
 const tickV = [250, 328];
@@ -74,12 +78,13 @@ function arcPath(r: number, [from, to]: Arc): string {
 
         <!-- Stage 2 and 3: verifying, then access granted -->
         <div class="hud">
-            <svg class="hud-svg" viewBox="-340 -340 680 680">
+            <svg class="hud-svg" viewBox="-380 -380 760 760">
                 <g class="poly">
                     <path class="poly-back" id="boot-poly-back" d="" />
                     <path class="poly-front" id="boot-poly-front" d="" />
                     <path class="poly-dots" id="boot-poly-dots" d="" />
                 </g>
+                <g transform={`scale(${ringScale})`}>
                 <g class="ticks">
                     <line x1="0" y1={-tickV[1]} x2="0" y2={-tickV[0]} />
                     <line x1="0" y1={tickV[0]} x2="0" y2={tickV[1]} />
@@ -93,6 +98,7 @@ function arcPath(r: number, [from, to]: Arc): string {
                             .flatMap((ring) => ring.arcs.map((arc) => <path class={ring.kind} d={arcPath(ring.r, arc)} />))}
                     </g>
                 ))}
+                </g>
             </svg>
             <p class="at hud-version" style="--y: 558">{boot.version}</p>
             <p class="at hud-main" style="--y: 596" data-granted={boot.welcome}>{boot.loggingIn}</p>
@@ -120,9 +126,10 @@ function arcPath(r: number, [from, to]: Arc): string {
         font-weight: 400;
         cursor: default;
         user-select: none;
-        transition: opacity 400ms ease;
-        /* One sketch pixel: the 1920 x 1200 sketch fitted to the screen, never smaller than 0.55px */
-        --u: max(0.55px, min(calc(100vw / 1920), calc(100vh / 1200)));
+        transition: opacity var(--fade-out) ease;
+        --fade-out: 900ms;   /* keep in step with FADE_OUT in the script */
+        /* One sketch pixel: the 1920 x 1200 sketch fitted to the screen, never smaller than 0.5px (a 390px phone still fits the ticks) */
+        --u: max(0.5px, min(calc(100vw / 1920), calc(100vh / 1200)));
     }
     .boot[data-stage='out'] {
         opacity: 0;
@@ -165,7 +172,7 @@ function arcPath(r: number, [from, to]: Arc): string {
     /* Text rows: font size matched to the sketch (Nebula, no extra spacing);
        text-indent balances the space letter-spacing leaves after the last letter */
     p.at {
-        font-size: calc(var(--fs) * var(--u));
+        font-size: calc(var(--fs) * var(--u) * var(--text-scale, 1));
         letter-spacing: var(--ls);
         text-indent: var(--ls);
     }
@@ -231,10 +238,10 @@ function arcPath(r: number, [from, to]: Arc): string {
     /* ---------- Stage 2 and 3: HUD, centred on the sketch ---------- */
     .hud-svg {
         position: absolute;
-        left: calc(620 * var(--u));
-        top: calc(260 * var(--u));
-        width: calc(680 * var(--u));
-        height: calc(680 * var(--u));
+        left: calc(580 * var(--u));
+        top: calc(220 * var(--u));
+        width: calc(760 * var(--u));
+        height: calc(760 * var(--u));
         overflow: visible;
         fill: none;
     }
@@ -286,6 +293,10 @@ function arcPath(r: number, [from, to]: Arc): string {
     .poly-dots {
         fill: var(--text-muted);
     }
+    /* All HUD text together: raise or lower this to resize it without touching the rings */
+    .hud {
+        --text-scale: 1;
+    }
     .hud-version {
         --fs: 16.9;
         --ls: 0em;
@@ -294,7 +305,7 @@ function arcPath(r: number, [from, to]: Arc): string {
     .hud-main {
         --fs: 33.5;
         --ls: 0em;
-        color: var(--text-strong);
+        color: var(--text);
     }
     .hud-state {
         --fs: 25.9;
@@ -303,6 +314,16 @@ function arcPath(r: number, [from, to]: Arc): string {
     }
     .boot[data-stage='granted'] .hud-state {
         color: var(--signal);
+    }
+    /* VERIFYING -> ACCESS GRANTED: the two changing lines fade out, swap, fade back in */
+    .hud-main,
+    .hud-state {
+        transition: opacity var(--swap) ease;
+        --swap: 400ms;       /* keep in step with SWAP in the script */
+    }
+    .boot.swapping .hud-main,
+    .boot.swapping .hud-state {
+        opacity: 0;
     }
 </style>
 
@@ -315,18 +336,21 @@ function arcPath(r: number, [from, to]: Arc): string {
         run(root);
     }
 
+    // Length of the final fade, in ms; keep in step with --fade-out in the style
+    const FADE_OUT = 900;
+
     function run(root: HTMLElement) {
         const timers: number[] = [];
         const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
         let frame = 0;
         let ended = false;
 
-        // ---------- Stage 1: the password types itself at an uneven pace (about 3 s) ----------
+        // ---------- Stage 1: the password types itself at an uneven pace (about 2.9 s) ----------
         const dots = document.getElementById('boot-dots')!;
-        const count = 15;
+        const count = 10;
         let t = 600;
         for (let i = 0; i < count; i++) {
-            t += 140 + Math.random() * 120;
+            t += 160 + Math.random() * 140;
             later(t, () => dots.append(document.createElement('i')));
         }
 
@@ -338,15 +362,20 @@ function arcPath(r: number, [from, to]: Arc): string {
         });
 
         // ---------- Stage 3: access granted, swapped in place ----------
-        later(verifyAt + 1800, () => {
+        // The changing lines fade out (SWAP), the text changes, they fade back in (SWAP)
+        const SWAP = 400;
+        const grantedAt = verifyAt + 1800;
+        later(grantedAt, () => root.classList.add('swapping'));
+        later(grantedAt + SWAP, () => {
             root.dataset.stage = 'granted';
             root.querySelectorAll<HTMLElement>('[data-granted]').forEach((el) => {
                 el.textContent = el.dataset.granted!;
             });
+            root.classList.remove('swapping');
         });
 
-        // ---------- Fade out ----------
-        later(verifyAt + 2600, finish);
+        // ---------- Fade out, after ACCESS GRANTED has shown for 1.2 s ----------
+        later(grantedAt + 2 * SWAP + 1200, finish);
 
         // A click or any key skips to the fade
         root.addEventListener('pointerdown', finish);
@@ -362,10 +391,10 @@ function arcPath(r: number, [from, to]: Arc): string {
                 cancelAnimationFrame(frame);
                 document.documentElement.classList.remove('booting');
                 root.remove();
-            }, 400);
+            }, FADE_OUT);
         }
 
-        // ---------- Rings and dodecahedron, one animation loop ----------
+        // ---------- Rings and cube, one animation loop ----------
         const rings = [...root.querySelectorAll<SVGGElement>('.ring')].map((g) => ({
             g,
             spin: Number(g.dataset.spin),
@@ -373,11 +402,15 @@ function arcPath(r: number, [from, to]: Arc): string {
         const front = document.getElementById('boot-poly-front')!;
         const back = document.getElementById('boot-poly-back')!;
         const corners = document.getElementById('boot-poly-dots')!;
-        const solid = dodecahedron();
-        const size = 72;       // radius of the solid, in sketch pixels
+        const solid = cube();
+        const size = 80;       // radius of the solid (centre to corner), in sketch pixels
         const camera = 5;      // distance of the eye, in radii, for the perspective
-        const tilt = 0.42;     // lean of the turning axis towards the viewer, in radians
-        const turn = 1 / 16;   // turns per second
+        // The cube turns around all three axes at once, each at its own speed
+        // (turns per second) and from its own starting angle (radians). The speeds
+        // share no simple ratio, so the same pose does not come back within the screen.
+        const spinX = { speed: 0.043, start: 0.6 };
+        const spinY = { speed: 0.067, start: 0.3 };
+        const spinZ = { speed: 0.029, start: 0.2 };
         let start = 0;
 
         function tick(now: number) {
@@ -388,14 +421,18 @@ function arcPath(r: number, [from, to]: Arc): string {
                 if (spin) g.setAttribute('transform', `rotate(${(s * spin * 360) % 360})`);
             }
 
-            // Turn around the vertical axis, then lean that axis towards the viewer
-            const a = s * turn * 2 * Math.PI;
-            const ca = Math.cos(a), sa = Math.sin(a);
-            const ct = Math.cos(tilt), st = Math.sin(tilt);
+            // Turn around x, then y, then z
+            const angle = ({ speed, start }: { speed: number; start: number }) => start + s * speed * 2 * Math.PI;
+            const ax = angle(spinX), ay = angle(spinY), az = angle(spinZ);
+            const cx = Math.cos(ax), sx = Math.sin(ax);
+            const cy = Math.cos(ay), sy = Math.sin(ay);
+            const cz = Math.cos(az), sz = Math.sin(az);
             const rotate = ([x, y, z]: number[]) => {
-                const x1 = x * ca + z * sa;
-                const z1 = -x * sa + z * ca;
-                return [x1, y * ct - z1 * st, y * st + z1 * ct];
+                const y1 = y * cx - z * sx;
+                const z1 = y * sx + z * cx;
+                const x2 = x * cy + z1 * sy;
+                const z2 = -x * sy + z1 * cy;
+                return [x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2];
             };
             const turned = solid.vertices.map(rotate);
             const points = turned.map(([x, y, z]) => {
@@ -423,41 +460,29 @@ function arcPath(r: number, [from, to]: Arc): string {
         }
     }
 
-    // A regular dodecahedron fitted in a unit sphere: 20 corners, 30 edges, 12 faces.
-    function dodecahedron() {
-        const p = (1 + Math.sqrt(5)) / 2;
-        const q = 1 / p;
-        const raw: number[][] = [];
-        for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) raw.push([x, y, z]);
-        for (const a of [-1, 1]) for (const b of [-1, 1]) {
-            raw.push([0, a * q, b * p]);
-            raw.push([a * q, b * p, 0]);
-            raw.push([a * p, 0, b * q]);
-        }
+    // A cube fitted in a unit sphere: 8 corners, 12 edges, 6 faces.
+    function cube() {
         const r = Math.sqrt(3);
-        const vertices = raw.map((v) => v.map((c) => c / r));
-        const dot = (u: number[], v: number[]) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+        const vertices: number[][] = [];
+        for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) vertices.push([x / r, y / r, z / r]);
 
-        // Each face points towards a corner of the matching icosahedron; its five
-        // corners are the ones furthest along that direction.
+        // Each face points along one axis; its four corners are the ones on that side.
         const faces: { normal: number[]; centre: number[]; corners: number[] }[] = [];
-        for (const a of [-1, 1]) for (const b of [-1, 1]) {
-            for (const n of [[0, a * p, b], [a * p, b, 0], [a, 0, b * p]]) {
-                const len = Math.hypot(...n);
-                const normal = n.map((c) => c / len);
-                const reach = vertices.map((v) => dot(v, normal));
-                const top = Math.max(...reach);
-                const corners = reach.flatMap((d, i) => (Math.abs(d - top) < 1e-6 ? [i] : []));
-                faces.push({ normal, centre: normal.map((c) => c * top), corners });
+        for (let axis = 0; axis < 3; axis++) {
+            for (const sign of [-1, 1]) {
+                const normal = [0, 0, 0];
+                normal[axis] = sign;
+                const corners = vertices.flatMap((v, i) => (Math.sign(v[axis]) === sign ? [i] : []));
+                faces.push({ normal, centre: normal.map((c) => c / r), corners });
             }
         }
 
+        // Edges join corners that differ along exactly one axis
         const edges: { ends: number[]; faces: number[] }[] = [];
-        const length = (2 * q) / r;
         for (let i = 0; i < vertices.length; i++) {
             for (let j = i + 1; j < vertices.length; j++) {
-                const d = Math.hypot(...vertices[i].map((c, k) => c - vertices[j][k]));
-                if (Math.abs(d - length) < 1e-6) {
+                const differ = vertices[i].filter((c, k) => c !== vertices[j][k]).length;
+                if (differ === 1) {
                     const touching = faces.flatMap((f, k) => (f.corners.includes(i) && f.corners.includes(j) ? [k] : []));
                     edges.push({ ends: [i, j], faces: touching });
                 }
