@@ -10,8 +10,8 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/noto-sans-sc';
 // Mono
 import '@fontsource-variable/jetbrains-mono';
-// Accent
-import '@fontsource-variable/orbitron';
+// Accent: Nebula is a licensed webfont, self-hosted (see styles/fonts.css)
+import '../styles/fonts.css';
 
 import { getImage } from 'astro:assets';
 import '../styles/tokens.css';
@@ -90,6 +90,8 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
         <slot name="head" />
     </head>
     <body>
+        <!-- Anything that must cover the page from the first frame (the homepage loading screen) -->
+        <slot name="before" />
 
         <SiteHeader lang={lang} current={current} overlay={overlayHeader} />
 

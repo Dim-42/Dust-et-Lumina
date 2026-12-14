@@ -104,13 +104,13 @@ const build = new Date().toISOString().slice(0, 10).replaceAll('-', '.');  // da
     }
     .col a.indexed {
         display: grid;
-        grid-template-columns: 32px auto;  /* fixed column for the number, then the name */
+        grid-template-columns: 44px auto;  /* fixed column for the number (widest, "08", is 28px) and its margin, then the name */
         align-items: baseline;
     }
     .no {
         margin-right: var(--s-3);
         font-family: var(--font-accent);
-        font-size: 10px;
+        font-size: calc(10px * var(--accent-scale));
         letter-spacing: 0.1em;
         color: var(--text-faint);
     }

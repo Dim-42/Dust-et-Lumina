@@ -38,7 +38,7 @@
     --font-serif: 'Cormorant Garamond Variable', 'STZhongsong', '华文中宋', 'Noto Serif SC Variable', serif;
     --font-sans: 'Geist Variable', 'Noto Sans SC Variable', 'Microsoft YaHei', sans-serif;
     --font-mono: 'JetBrains Mono Variable', 'Noto Sans SC Variable', ui-monospace, Consolas, monospace;
-    --font-accent-family: 'Orbitron Variable', var(--font-mono);
+    --font-accent-family: 'Nebula', var(--font-mono);
 
     /* ---------- Font roles: where each family is used ---------- */
     --font-display: var(--font-serif);           /* titles, slogans, mottos */
@@ -46,6 +46,9 @@
     --font-body: var(--font-sans);               /* long-form text, site default */
     --font-ui: var(--font-mono);                 /* labels, navigation, metadata */
     --font-accent: var(--font-accent-family);    /* decorative numbers and codes only */
+    /* Nebula's capitals are 0.49em tall, JetBrains Mono's 0.73em: accent text is set
+       this many times larger, so its capitals match the text around it */
+    --accent-scale: 1.5;
 
     /* ---------- Type scale ---------- */
     --fs-label: 0.75rem;    /* 12px */
@@ -72,4 +75,4 @@
     --s-7: 48px;
     --s-8: 64px;
     --s-9: 96px;
-}
+}

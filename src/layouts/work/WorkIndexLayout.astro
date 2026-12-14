@@ -167,7 +167,7 @@ const chapters = work.chapters.map((chapter) => {
         background: var(--fill-hover);
     }
     .no {
-        font-size: var(--fs-label);
+        font-size: calc(var(--fs-label) * var(--accent-scale));
         color: var(--text-muted);
     }
     .chapters a:hover .no {

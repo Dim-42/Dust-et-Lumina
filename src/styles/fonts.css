@@ -1,0 +1,10 @@
+/* Self-hosted fonts that are not on npm (Fontsource).
+   Nebula: licensed webfont, files in src/assets/fonts/nebula/.
+   Only one weight (Regular) exists, so every weight maps to it. */
+@font-face {
+    font-family: 'Nebula';
+    src: url('../assets/fonts/nebula/Nebula-Regular.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}

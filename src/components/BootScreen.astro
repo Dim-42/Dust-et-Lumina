@@ -1,0 +1,468 @@
+---
+// Loading screen shown once per browser session when a reader enters the homepage.
+// Stages: credential (a password types itself) -> verifying (rotating HUD and a
+// turning dodecahedron) -> access granted (text swapped in place) -> fade out.
+// A click or any key skips straight to the fade.
+// Readers who ask for reduced motion, readers without JavaScript, search engines
+// and the site search never see it: it only appears when the script below says so.
+import { boot } from '../config/boot';
+
+// Everything is laid out on the 1920 x 1200 sketch: every size and position below
+// is in sketch pixels, and the CSS scales one sketch pixel (--u) to the screen.
+
+// Rings of the HUD. Angles in degrees, clockwise from the top.
+// spin: turns per second, negative is anticlockwise, 0 stays still.
+type Arc = [from: number, to: number];
+const rings: { r: number; arcs: Arc[]; kind: string; group: number }[] = [
+    // Ring 1 (innermost, turns anticlockwise): a dashed and a dotted pair
+    { r: 160, arcs: [[247, 349], [67, 169]], kind: 'dash', group: 0 },
+    { r: 171, arcs: [[286, 330], [106, 150]], kind: 'dot', group: 0 },
+    // Ring 2 (turns clockwise): two bright arcs
+    { r: 183, arcs: [[336, 105], [151, 279]], kind: 'bright', group: 1 },
+    // Still rings
+    { r: 206, arcs: [[0, 360]], kind: 'main', group: 2 },
+    { r: 216, arcs: [[240, 300], [60, 120]], kind: 'thin', group: 2 },
+    { r: 277, arcs: [[0, 360]], kind: 'outer', group: 2 },
+];
+const groups = [
+    { spin: -1 / 10 },
+    { spin: 1 / 14 },
+    { spin: 0 },
+];
+// Crosshair ticks: [inner, outer] radius
+const tickH = [240, 330];
+const tickV = [250, 328];
+
+function arcPath(r: number, [from, to]: Arc): string {
+    const span = (((to - from) % 360) + 360) % 360 || 360;
+    const point = (deg: number) => {
+        const a = (deg * Math.PI) / 180;
+        return `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
+    };
+    if (span >= 360) return `M ${point(0)} A ${r} ${r} 0 1 1 ${point(180)} A ${r} ${r} 0 1 1 ${point(0)}`;
+    return `M ${point(from)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${point(from + span)}`;
+}
+---
+
+<!-- Decide before the first frame whether to show the screen, so the homepage never flashes first -->
+<script is:inline>
+    (function () {
+        try {
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('dl-boot')) {
+                document.documentElement.classList.add('booting');
+            }
+        } catch (e) {}
+    })();
+</script>
+
+<div class="boot" id="boot" data-stage="cred" aria-hidden="true">
+    <div class="stage">
+        <!-- Stage 1: credential. --y is the vertical centre of each row on the sketch -->
+        <div class="cred">
+            <p class="at title" style="--y: 141.5">{boot.system}</p>
+            <p class="at subtitle" style="--y: 178.5">{boot.subtitle}</p>
+            <p class="at cred-label" style="--y: 533">{boot.credential}</p>
+            <div class="at user" style="--y: 576.5">
+                {Array.from({ length: 8 }, () => <span />)}
+            </div>
+            <div class="at field" style="--y: 667">
+                <span class="dots" id="boot-dots"></span><span class="caret"></span>
+            </div>
+            <div class="at underline" style="--y: 706"><span></span></div>
+            <p class="at version" style="--y: 736.5">{boot.version}</p>
+        </div>
+
+        <!-- Stage 2 and 3: verifying, then access granted -->
+        <div class="hud">
+            <svg class="hud-svg" viewBox="-340 -340 680 680">
+                <g class="poly">
+                    <path class="poly-back" id="boot-poly-back" d="" />
+                    <path class="poly-front" id="boot-poly-front" d="" />
+                    <path class="poly-dots" id="boot-poly-dots" d="" />
+                </g>
+                <g class="ticks">
+                    <line x1="0" y1={-tickV[1]} x2="0" y2={-tickV[0]} />
+                    <line x1="0" y1={tickV[0]} x2="0" y2={tickV[1]} />
+                    <line x1={-tickH[1]} y1="0" x2={-tickH[0]} y2="0" />
+                    <line x1={tickH[0]} y1="0" x2={tickH[1]} y2="0" />
+                </g>
+                {groups.map((group, i) => (
+                    <g class="ring" data-spin={group.spin}>
+                        {rings
+                            .filter((ring) => ring.group === i)
+                            .flatMap((ring) => ring.arcs.map((arc) => <path class={ring.kind} d={arcPath(ring.r, arc)} />))}
+                    </g>
+                ))}
+            </svg>
+            <p class="at hud-version" style="--y: 558">{boot.version}</p>
+            <p class="at hud-main" style="--y: 596" data-granted={boot.welcome}>{boot.loggingIn}</p>
+            <p class="at hud-state" style="--y: 634" data-granted={boot.granted}>{boot.verifying}</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .boot {
+        display: none;
+    }
+    :global(html.booting) {
+        overflow: hidden;
+    }
+    :global(html.booting) .boot {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        overflow: hidden;
+        background: var(--surface-0);
+        color: var(--text);
+        font-family: var(--font-accent);
+        font-weight: 400;
+        cursor: default;
+        user-select: none;
+        transition: opacity 400ms ease;
+        /* One sketch pixel: the 1920 x 1200 sketch fitted to the screen, never smaller than 0.55px */
+        --u: max(0.55px, min(calc(100vw / 1920), calc(100vh / 1200)));
+    }
+    .boot[data-stage='out'] {
+        opacity: 0;
+    }
+
+    /* The sketch canvas, centred on the screen */
+    .stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(1920 * var(--u));
+        height: calc(1200 * var(--u));
+        transform: translate(-50%, -50%);
+    }
+    .cred,
+    .hud {
+        position: absolute;
+        inset: 0;
+        transition: opacity 250ms ease;
+    }
+    .boot:not([data-stage='cred']) .cred,
+    .boot[data-stage='cred'] .hud {
+        opacity: 0;
+    }
+
+    /* A row centred horizontally, with its vertical centre at --y on the sketch */
+    .at {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(var(--y) * var(--u));
+        transform: translateY(-50%);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        line-height: 1;
+        white-space: nowrap;
+    }
+    /* Text rows: font size matched to the sketch (Nebula, no extra spacing);
+       text-indent balances the space letter-spacing leaves after the last letter */
+    p.at {
+        font-size: calc(var(--fs) * var(--u));
+        letter-spacing: var(--ls);
+        text-indent: var(--ls);
+    }
+
+    /* ---------- Stage 1: credential ---------- */
+    .title {
+        --fs: 45;
+        --ls: 0em;
+        color: var(--text);
+    }
+    .subtitle {
+        --fs: 23.4;
+        --ls: 0em;
+        color: var(--text);
+    }
+    .cred-label {
+        --fs: 30.6;
+        --ls: 0em;
+        color: var(--text-muted);
+    }
+    .user {
+        gap: calc(7 * var(--u));
+    }
+    .user span {
+        width: calc(24 * var(--u));
+        height: calc(24 * var(--u));
+        background: var(--text);
+    }
+    /* The typed password stays centred: each new dot widens the row on both sides */
+    .field {
+        gap: calc(19 * var(--u));
+    }
+    .dots {
+        display: flex;
+        gap: calc(12.9 * var(--u));
+    }
+    .dots :global(i) {
+        width: calc(12 * var(--u));
+        height: calc(12 * var(--u));
+        border-radius: 50%;
+        background: var(--text);
+    }
+    .caret {
+        width: max(1px, calc(2 * var(--u)));
+        height: calc(62 * var(--u));
+        background: var(--signal);
+        animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink {
+        50% { opacity: 0; }
+    }
+    .underline span {
+        width: calc(525 * var(--u));
+        height: 1px;
+        background: var(--text-faint);
+    }
+    .version {
+        --fs: 22.6;
+        --ls: 0em;
+        color: var(--text-muted);
+    }
+
+    /* ---------- Stage 2 and 3: HUD, centred on the sketch ---------- */
+    .hud-svg {
+        position: absolute;
+        left: calc(620 * var(--u));
+        top: calc(260 * var(--u));
+        width: calc(680 * var(--u));
+        height: calc(680 * var(--u));
+        overflow: visible;
+        fill: none;
+    }
+    .ticks line {
+        stroke: var(--text-faint);
+        stroke-width: 1.5;
+    }
+    .dash {
+        stroke: var(--text);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 3;
+    }
+    .dot {
+        stroke: var(--text-muted);
+        stroke-width: 1.5;
+        stroke-dasharray: 1 3;
+    }
+    .bright {
+        stroke: var(--text-strong);
+        stroke-width: 3;
+    }
+    .main {
+        stroke: var(--text-muted);
+        stroke-width: 3;
+    }
+    .thin {
+        stroke: var(--text);
+        stroke-width: 2;
+    }
+    .outer {
+        stroke: var(--text-muted);
+        stroke-width: 1;
+        stroke-dasharray: 2 3;
+    }
+    .poly {
+        opacity: 0.55;
+    }
+    .poly-front {
+        stroke: var(--text-muted);
+        stroke-width: 1.2;
+        stroke-linejoin: round;
+    }
+    .poly-back {
+        stroke: var(--text-muted);
+        stroke-width: 1;
+        stroke-dasharray: 1.5 3;
+        opacity: 0.6;
+    }
+    .poly-dots {
+        fill: var(--text-muted);
+    }
+    .hud-version {
+        --fs: 16.9;
+        --ls: 0em;
+        color: var(--text-muted);
+    }
+    .hud-main {
+        --fs: 33.5;
+        --ls: 0em;
+        color: var(--text-strong);
+    }
+    .hud-state {
+        --fs: 25.9;
+        --ls: 0em;
+        color: var(--danger-text);
+    }
+    .boot[data-stage='granted'] .hud-state {
+        color: var(--signal);
+    }
+</style>
+
+<script>
+    const root = document.getElementById('boot');
+    if (root && document.documentElement.classList.contains('booting')) {
+        try {
+            sessionStorage.setItem('dl-boot', '1');
+        } catch {}
+        run(root);
+    }
+
+    function run(root: HTMLElement) {
+        const timers: number[] = [];
+        const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+        let frame = 0;
+        let ended = false;
+
+        // ---------- Stage 1: the password types itself at an uneven pace (about 3 s) ----------
+        const dots = document.getElementById('boot-dots')!;
+        const count = 15;
+        let t = 600;
+        for (let i = 0; i < count; i++) {
+            t += 140 + Math.random() * 120;
+            later(t, () => dots.append(document.createElement('i')));
+        }
+
+        // ---------- Stage 2: verifying ----------
+        const verifyAt = t + 500;
+        later(verifyAt, () => {
+            root.dataset.stage = 'hud';
+            frame = requestAnimationFrame(tick);
+        });
+
+        // ---------- Stage 3: access granted, swapped in place ----------
+        later(verifyAt + 1800, () => {
+            root.dataset.stage = 'granted';
+            root.querySelectorAll<HTMLElement>('[data-granted]').forEach((el) => {
+                el.textContent = el.dataset.granted!;
+            });
+        });
+
+        // ---------- Fade out ----------
+        later(verifyAt + 2600, finish);
+
+        // A click or any key skips to the fade
+        root.addEventListener('pointerdown', finish);
+        window.addEventListener('keydown', finish);
+
+        function finish() {
+            if (ended) return;
+            ended = true;
+            timers.forEach(clearTimeout);
+            window.removeEventListener('keydown', finish);
+            root.dataset.stage = 'out';
+            window.setTimeout(() => {
+                cancelAnimationFrame(frame);
+                document.documentElement.classList.remove('booting');
+                root.remove();
+            }, 400);
+        }
+
+        // ---------- Rings and dodecahedron, one animation loop ----------
+        const rings = [...root.querySelectorAll<SVGGElement>('.ring')].map((g) => ({
+            g,
+            spin: Number(g.dataset.spin),
+        }));
+        const front = document.getElementById('boot-poly-front')!;
+        const back = document.getElementById('boot-poly-back')!;
+        const corners = document.getElementById('boot-poly-dots')!;
+        const solid = dodecahedron();
+        const size = 72;       // radius of the solid, in sketch pixels
+        const camera = 5;      // distance of the eye, in radii, for the perspective
+        const tilt = 0.42;     // lean of the turning axis towards the viewer, in radians
+        const turn = 1 / 16;   // turns per second
+        let start = 0;
+
+        function tick(now: number) {
+            if (!start) start = now;
+            const s = (now - start) / 1000;
+
+            for (const { g, spin } of rings) {
+                if (spin) g.setAttribute('transform', `rotate(${(s * spin * 360) % 360})`);
+            }
+
+            // Turn around the vertical axis, then lean that axis towards the viewer
+            const a = s * turn * 2 * Math.PI;
+            const ca = Math.cos(a), sa = Math.sin(a);
+            const ct = Math.cos(tilt), st = Math.sin(tilt);
+            const rotate = ([x, y, z]: number[]) => {
+                const x1 = x * ca + z * sa;
+                const z1 = -x * sa + z * ca;
+                return [x1, y * ct - z1 * st, y * st + z1 * ct];
+            };
+            const turned = solid.vertices.map(rotate);
+            const points = turned.map(([x, y, z]) => {
+                const k = camera / (camera - z);
+                return [x * k * size, y * k * size];
+            });
+
+            // A face is seen when it faces the eye; an edge is seen when one of its faces is
+            const seen = solid.faces.map(({ normal, centre }) => {
+                const n = rotate(normal);
+                const c = rotate(centre);
+                return n[0] * -c[0] + n[1] * -c[1] + n[2] * (camera - c[2]) > 0;
+            });
+            const line = ([i, j]: number[]) =>
+                `M${points[i][0].toFixed(1)} ${points[i][1].toFixed(1)}L${points[j][0].toFixed(1)} ${points[j][1].toFixed(1)}`;
+            const shown = solid.edges.map((e) => e.faces.some((f) => seen[f]));
+            front.setAttribute('d', solid.edges.filter((_, i) => shown[i]).map((e) => line(e.ends)).join(''));
+            back.setAttribute('d', solid.edges.filter((_, i) => !shown[i]).map((e) => line(e.ends)).join(''));
+            corners.setAttribute(
+                'd',
+                points.map(([x, y]) => `M${(x - 2.5).toFixed(1)} ${y.toFixed(1)}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0`).join(''),
+            );
+
+            frame = requestAnimationFrame(tick);
+        }
+    }
+
+    // A regular dodecahedron fitted in a unit sphere: 20 corners, 30 edges, 12 faces.
+    function dodecahedron() {
+        const p = (1 + Math.sqrt(5)) / 2;
+        const q = 1 / p;
+        const raw: number[][] = [];
+        for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) raw.push([x, y, z]);
+        for (const a of [-1, 1]) for (const b of [-1, 1]) {
+            raw.push([0, a * q, b * p]);
+            raw.push([a * q, b * p, 0]);
+            raw.push([a * p, 0, b * q]);
+        }
+        const r = Math.sqrt(3);
+        const vertices = raw.map((v) => v.map((c) => c / r));
+        const dot = (u: number[], v: number[]) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+
+        // Each face points towards a corner of the matching icosahedron; its five
+        // corners are the ones furthest along that direction.
+        const faces: { normal: number[]; centre: number[]; corners: number[] }[] = [];
+        for (const a of [-1, 1]) for (const b of [-1, 1]) {
+            for (const n of [[0, a * p, b], [a * p, b, 0], [a, 0, b * p]]) {
+                const len = Math.hypot(...n);
+                const normal = n.map((c) => c / len);
+                const reach = vertices.map((v) => dot(v, normal));
+                const top = Math.max(...reach);
+                const corners = reach.flatMap((d, i) => (Math.abs(d - top) < 1e-6 ? [i] : []));
+                faces.push({ normal, centre: normal.map((c) => c * top), corners });
+            }
+        }
+
+        const edges: { ends: number[]; faces: number[] }[] = [];
+        const length = (2 * q) / r;
+        for (let i = 0; i < vertices.length; i++) {
+            for (let j = i + 1; j < vertices.length; j++) {
+                const d = Math.hypot(...vertices[i].map((c, k) => c - vertices[j][k]));
+                if (Math.abs(d - length) < 1e-6) {
+                    const touching = faces.flatMap((f, k) => (f.corners.includes(i) && f.corners.includes(j) ? [k] : []));
+                    edges.push({ ends: [i, j], faces: touching });
+                }
+            }
+        }
+        return { vertices, edges, faces };
+    }
+</script>

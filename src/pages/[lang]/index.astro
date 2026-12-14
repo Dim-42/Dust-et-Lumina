@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BootScreen from '../../components/BootScreen.astro';
 import {langs, type Lang} from '../../i18n/config';
 import {useTranslations} from '../../i18n/ui';
 
@@ -12,6 +13,7 @@ const t = useTranslations(lang);
 ---
 
 <BaseLayout lang={lang} overlayHeader>
+    <BootScreen slot="before" />
     <section class="placeholder">
         <p class="label">TURRIS GRISEA<span class="sep">//</span>LOGIX ARCHIVE</p>
         <div class="title-block">
@@ -36,4 +38,4 @@ const t = useTranslations(lang);
         gap: var(--s-2);
     }
     h1 { font-size: var(--fs-h1); }
-</style>
+</style>
