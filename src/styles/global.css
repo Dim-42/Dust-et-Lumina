@@ -89,14 +89,16 @@ a:hover { border-bottom-color: var(--link-underline-hover); }
 }
 
 /* Accent: decorative numbers and codes (Nebula), e.g. P-020.
-   Enlarged so its capitals match the surrounding text (see --accent-scale);
-   components that set their own font size multiply it by --accent-scale too. */
+   Inside a line of text it is enlarged by --accent-inline-scale and set tight,
+   since Nebula's letters and spaces are already wide. Section and list numbers
+   set their own size (times --accent-scale) and their own letter spacing. */
 .accent {
     font-family: var(--font-accent);
-    font-size: calc(1em * var(--accent-scale));
+    font-size: calc(1em * var(--accent-inline-scale));
     line-height: 1;
     font-weight: 400;
-    letter-spacing: var(--ls-label);
+    letter-spacing: 0.04em;
+    word-spacing: -0.25em;      /* Nebula's space is nearly as wide as a letter */
     text-transform: uppercase;
 }
 

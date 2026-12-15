@@ -49,6 +49,10 @@
     /* Nebula's capitals are 0.49em tall, JetBrains Mono's 0.73em: accent text is set
        this many times larger, so its capitals match the text around it */
     --accent-scale: 1.5;
+    /* Codes set inside a line of text (dates, counts, serials) are kept a little
+       smaller than that: Nebula is about twice as wide as the text around it, so at
+       full scale they look larger and heavier than their neighbours */
+    --accent-inline-scale: 1.3;
 
     /* ---------- Type scale ---------- */
     --fs-label: 0.75rem;    /* 12px */
