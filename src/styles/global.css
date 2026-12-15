@@ -9,6 +9,15 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
+/* Hide the browser's own scrollbar on every page; scrolling still works with the
+   wheel, touch and keys. Replace with a site scrollbar later. */
+html {
+    scrollbar-width: none;           /* Firefox, and Chrome and Edge 121+ */
+}
+html::-webkit-scrollbar {
+    display: none;                   /* older Chrome, Edge and Safari */
+}
+
 body {
     margin: 0;
     min-height: 100vh;
