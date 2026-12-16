@@ -4,7 +4,6 @@
 // turning wireframe cube) -> access granted (text decodes in place) -> exit (the
 // HUD switches off, the horizontal crosshair stretches into a line across the
 // screen, and the screen parts along it onto the homepage).
-// A click or any key skips straight to the exit.
 // Readers who ask for reduced motion, readers without JavaScript, search engines
 // and the site search never see it: it only appears when the script below says so.
 import { boot } from '../config/boot';
@@ -415,7 +414,6 @@ function arcPath(r: number, [from, to]: Arc): string {
         const timers: number[] = [];
         const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
         let frame = 0;
-        let ended = false;
         let lockRequested = false;         // set when access is granted; the tick loop reads it
         let lockAt: number | null = null;  // seconds into the loop when the rings started to lock
         const LOCK = 0.4;
@@ -559,12 +557,9 @@ function arcPath(r: number, [from, to]: Arc): string {
         }
 
         // Run fn(p) every frame with p going from 0 to 1 over ms (ease-out, or linear)
-        // A tween started before the exit stops as soon as the exit begins
         function tween(ms: number, fn: (p: number) => void, linear = false) {
             const t0 = performance.now();
-            const forExit = ended;
             const step = (now: number) => {
-                if (ended && !forExit) return;
                 const p = Math.min(1, (now - t0) / ms);
                 fn(linear ? p : 1 - (1 - p) * (1 - p));
                 if (p < 1) requestAnimationFrame(step);
@@ -632,14 +627,9 @@ function arcPath(r: number, [from, to]: Arc): string {
             });
         }
 
-        // A click or any key skips to the exit
-        root.addEventListener('pointerdown', finish);
-        window.addEventListener('keydown', finish);
-
         // ---------- Exit ----------
         // Step 1: the text and the cube switch off, the rings undraw from the outside in,
         //         the vertical ticks slide away; only the horizontal ticks stay
-        //         (skipped from the credential stage: the whole form switches off instead)
         // Step 2: the horizontal ticks become the beam: the gap between them closes and
         //         both ends stretch to the edges of the screen
         // Step 3: the beam flashes cyan
@@ -649,44 +639,29 @@ function arcPath(r: number, [from, to]: Arc): string {
         const STRETCH = 200;
         const FLASH = 120;
         function finish() {
-            if (ended) return;
-            ended = true;
-            timers.forEach(clearTimeout);
-            window.removeEventListener('keydown', finish);
-            root.removeEventListener('pointerdown', finish);
+            [...texts, polyGroup].forEach((el) => flicker(el, false));
+            const radii = [...new Set(arcs.map((path) => Number(path.dataset.r)))].sort((x, y) => y - x);
+            arcs.forEach((path) => {
+                const r = Number(path.dataset.r);
+                const from = Number(path.dataset.from);
+                const span = (((Number(path.dataset.to) - from) % 360) + 360) % 360 || 360;
+                const order = radii.indexOf(r) + (path.classList.contains('dot') ? 1 : 0);
+                later(order * 30, () => tween(150, (p) => path.setAttribute('d', arc(r, from, from + span * (1 - p)))));
+            });
+            ticks.slice(0, 2).forEach((tickLine, i) => {
+                const dy = i === 0 ? -1 : 1;
+                tickLine.animate(
+                    [{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(0, ${dy * 40}px)`, opacity: 0 }],
+                    { duration: 160, easing: 'cubic-bezier(0.8, 0, 0.8, 0.2)', fill: 'forwards' },
+                );
+            });
 
-            const inHud = root.dataset.stage !== 'cred';
-            const shown = (el: Element) => getComputedStyle(el).visibility === 'visible';
-            if (inHud) {
-                [...texts, polyGroup].filter(shown).forEach((el) => flicker(el, false));
-                const radii = [...new Set(arcs.map((path) => Number(path.dataset.r)))].sort((x, y) => y - x);
-                arcs.forEach((path) => {
-                    if (!path.getAttribute('d')) return;
-                    const r = Number(path.dataset.r);
-                    const from = Number(path.dataset.from);
-                    const span = (((Number(path.dataset.to) - from) % 360) + 360) % 360 || 360;
-                    const order = radii.indexOf(r) + (path.classList.contains('dot') ? 1 : 0);
-                    later(order * 30, () => tween(150, (p) => path.setAttribute('d', arc(r, from, from + span * (1 - p)))));
-                });
-                ticks.slice(0, 2).filter(shown).forEach((tickLine, i) => {
-                    const dy = i === 0 ? -1 : 1;
-                    tickLine.animate(
-                        [{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(0, ${dy * 40}px)`, opacity: 0 }],
-                        { duration: 160, easing: 'cubic-bezier(0.8, 0, 0.8, 0.2)', fill: 'forwards' },
-                    );
-                });
-            } else {
-                flicker(root.querySelector<HTMLElement>('.cred')!, false);
-            }
-
-            const beamAt = inHud ? CLEAR : 140;
-            later(beamAt, () => {
+            later(CLEAR, () => {
                 const beam = document.getElementById('boot-beam')!;
                 const u = Math.max(0.5, Math.min(innerWidth / 1920, innerHeight / 1200));
-                // Start from the horizontal ticks if they are showing, otherwise from a point
-                const fromTicks = inHud && ticks.slice(2).some(shown);
-                const gap0 = fromTicks ? tickH[0] * ringScale * u : 0;
-                const half0 = fromTicks ? tickH[1] * ringScale * u : 0;
+                // The beam starts from the horizontal ticks
+                const gap0 = tickH[0] * ringScale * u;
+                const half0 = tickH[1] * ringScale * u;
                 const halfEnd = innerWidth / 2;
                 ticks.forEach((tickLine) => (tickLine.style.visibility = 'hidden'));
                 document.getElementById('boot-morph')!.style.display = 'none';
