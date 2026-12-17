@@ -1,6 +1,7 @@
 ---
 // Loading screen shown once per browser session when a reader enters the homepage.
-// Stages: credential (a password types itself) -> verifying (rotating HUD and a
+// Stages: standby (waits for the reader to press LOGIN) -> credential (a password
+// types itself) -> verifying (rotating HUD and a
 // turning wireframe cube) -> access granted (text decodes in place) -> exit (the
 // HUD switches off, the horizontal crosshair stretches into a line across the
 // screen, and the screen parts along it onto the homepage).
@@ -60,13 +61,26 @@ function arcPath(r: number, [from, to]: Arc): string {
     })();
 </script>
 
-<div class="boot" id="boot" data-stage="cred" aria-hidden="true">
+<div class="boot" id="boot" data-stage="standby">
     <!-- The screen's background, as two halves that part along the beam at the exit -->
-    <div class="shutter top"><i></i></div>
-    <div class="shutter bottom"><i></i></div>
+    <div class="shutter top" aria-hidden="true"><i></i></div>
+    <div class="shutter bottom" aria-hidden="true"><i></i></div>
     <div class="stage">
-        <!-- Stage 1: credential. --y is the vertical centre of each row on the sketch -->
-        <div class="cred">
+        <!-- Stage 0: standby. Nothing moves and no sound plays until the reader presses
+             LOGIN (or Enter): browsers only allow sound after such a gesture.
+             --y is the vertical centre of each row on the sketch -->
+        <div class="standby">
+            <p class="at title" style="--y: 141.5">{boot.system}</p>
+            <p class="at subtitle" style="--y: 178.5">{boot.subtitle}</p>
+            <div class="at login-row" style="--y: 660.5">
+                <button type="button" class="login" id="boot-login">{boot.login}</button>
+            </div>
+            <div class="at underline" style="--y: 706" aria-hidden="true"><span></span></div>
+            <p class="at version" style="--y: 736.5">{boot.version}</p>
+        </div>
+
+        <!-- Stage 1: credential -->
+        <div class="cred" aria-hidden="true">
             <p class="at title" style="--y: 141.5">{boot.system}</p>
             <p class="at subtitle" style="--y: 178.5">{boot.subtitle}</p>
             <p class="at cred-label" style="--y: 533">{boot.credential}</p>
@@ -81,7 +95,7 @@ function arcPath(r: number, [from, to]: Arc): string {
         </div>
 
         <!-- Stage 2 and 3: verifying, then access granted -->
-        <div class="hud">
+        <div class="hud" aria-hidden="true">
             <svg class="hud-svg" viewBox="-380 -380 760 760">
                 <g class="poly">
                     <path class="poly-back" id="boot-poly-back" d="" />
@@ -116,7 +130,7 @@ function arcPath(r: number, [from, to]: Arc): string {
         </div>
     </div>
     <!-- Exit only: the horizontal crosshair stretched across the screen -->
-    <div class="beam" id="boot-beam"><span></span><span></span></div>
+    <div class="beam" id="boot-beam" aria-hidden="true"><span></span><span></span></div>
 </div>
 
 <style>
@@ -219,14 +233,40 @@ function arcPath(r: number, [from, to]: Arc): string {
         height: calc(1200 * var(--u));
         transform: translate(-50%, -50%);
     }
+    .standby,
     .cred,
     .hud {
         position: absolute;
         inset: 0;
     }
+    /* Each stage's layer is shown only in its own stage (the HUD from verifying on) */
+    .boot:not([data-stage='standby']) .standby,
     .boot:not([data-stage='cred']) .cred,
+    .boot[data-stage='standby'] .hud,
     .boot[data-stage='cred'] .hud {
-        opacity: 0;
+        visibility: hidden;
+    }
+
+    /* ---------- Stage 0: standby ---------- */
+    .login {
+        margin: 0;
+        padding: calc(8 * var(--u)) calc(24 * var(--u));
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: calc(49 * var(--u));
+        line-height: 1;
+        letter-spacing: 0;
+        color: var(--text);
+        cursor: pointer;
+        transition: color 150ms ease;
+    }
+    .login:hover,
+    .login:focus-visible {
+        color: var(--signal);
+    }
+    .login:focus-visible {
+        outline: none;
     }
 
     /* A row centred horizontally, with its vertical centre at --y on the sketch */
@@ -404,7 +444,19 @@ function arcPath(r: number, [from, to]: Arc): string {
         try {
             sessionStorage.setItem('dl-boot', '1');
         } catch {}
-        run(root);
+        // Wait in standby until the reader presses LOGIN, or Enter anywhere
+        const login = document.getElementById('boot-login')!;
+        const start = (event: Event) => {
+            if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
+            login.removeEventListener('click', start);
+            window.removeEventListener('keydown', start);
+            // For now the credential stage simply replaces the standby screen;
+            // the transition between them comes later
+            root.dataset.stage = 'cred';
+            run(root);
+        };
+        login.addEventListener('click', start);
+        window.addEventListener('keydown', start);
     }
 
     // How long the two halves take to part, in ms; keep in step with --open in the style
@@ -454,7 +506,7 @@ function arcPath(r: number, [from, to]: Arc): string {
             const caret = root.querySelector<HTMLElement>('.caret')!;
             caret.style.animation = 'none';
             caret.style.opacity = '1';
-            const line = root.querySelector<HTMLElement>('.underline span')!;
+            const line = root.querySelector<HTMLElement>('.cred .underline span')!;
             line.animate(
                 [faint, signal, faint, signal, faint].map((background) => ({ background, easing: 'steps(1, end)' })),
                 { duration: 200 },
