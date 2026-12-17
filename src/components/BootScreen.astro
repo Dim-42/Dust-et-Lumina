@@ -72,20 +72,23 @@ function arcPath(r: number, [from, to]: Arc): string {
         <div class="standby">
             <p class="at title" style="--y: 141.5">{boot.system}</p>
             <p class="at subtitle" style="--y: 178.5">{boot.subtitle}</p>
-            <!-- The same turning cube as in the HUD, drawn by the same loop -->
-            <svg class="standby-cube" style="--y: 470" viewBox="-110 -110 220 220" aria-hidden="true">
-                <g class="poly">
-                    <path class="poly-back" id="boot-standby-back" d="" />
-                    <path class="poly-front" id="boot-standby-front" d="" />
-                    <path class="poly-dots" id="boot-standby-dots" d="" />
-                </g>
-            </svg>
             <div class="at login-row" style="--y: 660.5">
                 <button type="button" class="login" id="boot-login">{boot.login}</button>
             </div>
             <div class="at underline" style="--y: 706" aria-hidden="true"><span></span></div>
             <p class="at version" style="--y: 736.5">{boot.version}</p>
         </div>
+
+        <!-- The same turning cube as in the HUD, drawn by the same loop. It stays on from
+             standby through the credential stage, then moves to the centre and hands over
+             to the HUD's own cube -->
+        <svg class="lone-cube" id="boot-lone-cube" style="--y: 470" viewBox="-110 -110 220 220" aria-hidden="true">
+            <g class="poly">
+                <path class="poly-back" id="boot-lone-back" d="" />
+                <path class="poly-front" id="boot-lone-front" d="" />
+                <path class="poly-dots" id="boot-lone-dots" d="" />
+            </g>
+        </svg>
 
         <!-- Stage 1: credential -->
         <div class="cred" aria-hidden="true">
@@ -256,11 +259,12 @@ function arcPath(r: number, [from, to]: Arc): string {
     }
 
     /* ---------- Stage 0: standby ---------- */
-    /* 220 sketch pixels square, centred horizontally, its centre at --y */
-    .standby-cube {
+    /* 220 sketch pixels square, centred horizontally, its centre at --y, scaled by --s */
+    .lone-cube {
         position: absolute;
         left: calc(850 * var(--u));
         top: calc((var(--y) - 110) * var(--u));
+        transform: scale(var(--s, 1));
         width: calc(220 * var(--u));
         height: calc(220 * var(--u));
         overflow: visible;
@@ -470,9 +474,6 @@ function arcPath(r: number, [from, to]: Arc): string {
             if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
             login.removeEventListener('click', onLogin);
             window.removeEventListener('keydown', onLogin);
-            // For now the credential stage simply replaces the standby screen;
-            // the transition between them comes later
-            root.dataset.stage = 'cred';
             begin();
         };
         login.addEventListener('click', onLogin);
@@ -496,6 +497,55 @@ function arcPath(r: number, [from, to]: Arc): string {
         let lockAt: number | null = null;  // seconds into the loop when the rings started to lock
         const LOCK = 0.4;
 
+        // ---------- Stage 0 -> 1: LOGIN becomes the credential form (INTRO ms) ----------
+        // LOGIN flashes cyan twice, then slides up to CREDENTIAL's row, shrinking to its
+        // size and colour; there it flickers into CREDENTIAL. The user name squares
+        // switch on from left to right, then the caret. Meanwhile the
+        // cube moves up between the subtitle and CREDENTIAL and shrinks.
+        // Title, subtitle, underline and version sit in the same place on both screens.
+        const credLabel = root.querySelector<HTMLElement>('.cred-label')!;
+        const userSquares = [...root.querySelectorAll<HTMLElement>('.user span')];
+        const caret = root.querySelector<HTMLElement>('.caret')!;
+        [credLabel, ...userSquares, caret].forEach((el) => (el.style.visibility = 'hidden'));
+        const loneCube = document.getElementById('boot-lone-cube')!;
+        const CUBE_CRED = { y: 350, s: 0.6 };   // the cube's place during the credential stage
+        const INTRO = 770;
+        function intro() {
+            const loginButton = document.getElementById('boot-login')!;
+            loginButton.animate(
+                ['var(--signal)', 'var(--text)', 'var(--signal)', 'var(--text)'].map((color) => ({ color, easing: 'steps(1, end)' })),
+                { duration: 120 },
+            );
+            const u = Math.max(0.5, Math.min(innerWidth / 1920, innerHeight / 1200));
+            const rise = (660.5 - 533) * u;       // LOGIN's row to CREDENTIAL's row
+            const shrink = 30.6 / 49;             // CREDENTIAL's font size over LOGIN's
+            setTimeout(() => {
+                loginButton.animate(
+                    [
+                        { transform: 'translate(0, 0) scale(1)', color: 'var(--text)' },
+                        { transform: `translate(0, ${-rise}px) scale(${shrink})`, color: 'var(--text-muted)' },
+                    ],
+                    { duration: 250, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' },
+                );
+            }, 120);
+            tween(400, (p) => {
+                loneCube.style.setProperty('--y', String(470 + (CUBE_CRED.y - 470) * p));
+                loneCube.style.setProperty('--s', String(1 + (CUBE_CRED.s - 1) * p));
+            });
+            setTimeout(() => {
+                root.dataset.stage = 'cred';
+                flicker(credLabel, true);
+            }, 370);
+            // Once lit, the squares and the caret follow their row again (so they switch
+            // off with it when the form collapses)
+            const lightUp = (el: HTMLElement) => {
+                flicker(el, true);
+                setTimeout(() => (el.style.visibility = ''), 120);
+            };
+            userSquares.forEach((square, i) => setTimeout(() => lightUp(square), 510 + i * 20));
+            setTimeout(() => lightUp(caret), 690);
+        }
+
         // ---------- Stage 1: the password types itself at an uneven pace (about 2.9 s) ----------
         const dots = document.getElementById('boot-dots')!;
         const count = 10;
@@ -515,6 +565,11 @@ function arcPath(r: number, [from, to]: Arc): string {
             root.dataset.stage = 'hud';
             hideHud();
             morph();
+            // The cube moves to the centre and grows to the HUD's size with the underline
+            tween(MOVE + SPLIT, (p) => {
+                loneCube.style.setProperty('--y', String(CUBE_CRED.y + (600 - CUBE_CRED.y) * p));
+                loneCube.style.setProperty('--s', String(CUBE_CRED.s + (1 - CUBE_CRED.s) * p));
+            });
         });
         const MOVE = 180;                  // underline to the centre, stretched to the crosshair
         const SPLIT = 160;                 // its middle opens up, leaving the two horizontal ticks
@@ -528,7 +583,6 @@ function arcPath(r: number, [from, to]: Arc): string {
 
         // Step 1: the caret stops, the underline flashes, the dots are read one by one
         function submit() {
-            const caret = root.querySelector<HTMLElement>('.caret')!;
             caret.style.animation = 'none';
             caret.style.opacity = '1';
             const line = root.querySelector<HTMLElement>('.cred .underline span')!;
@@ -608,7 +662,9 @@ function arcPath(r: number, [from, to]: Arc): string {
                     { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
                 );
             });
-            later(80, () => flicker(polyGroup, true));
+            // The HUD's cube takes over from the one that came down from the credential stage
+            polyGroup.style.visibility = 'visible';
+            loneCube.style.visibility = 'hidden';
             later(160, () => flicker(texts[2], true));
         }
 
@@ -778,7 +834,7 @@ function arcPath(r: number, [from, to]: Arc): string {
         const front = document.getElementById('boot-poly-front')!;
         const back = document.getElementById('boot-poly-back')!;
         const corners = document.getElementById('boot-poly-dots')!;
-        const standbyPaths = ['back', 'front', 'dots'].map((part) => document.getElementById(`boot-standby-${part}`)!);
+        const lonePaths = ['back', 'front', 'dots'].map((part) => document.getElementById(`boot-lone-${part}`)!);
         const solid = cube();
         const size = 80;       // radius of the solid (centre to corner), in sketch pixels
         const camera = 5;      // distance of the eye, in radii, for the perspective
@@ -844,9 +900,9 @@ function arcPath(r: number, [from, to]: Arc): string {
                 'd',
                 points.map(([x, y]) => `M${(x - 2.5).toFixed(1)} ${y.toFixed(1)}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0`).join(''),
             );
-            // The standby screen shows the same cube
-            if (root.dataset.stage === 'standby') {
-                [back, front, corners].forEach((path, i) => standbyPaths[i].setAttribute('d', path.getAttribute('d')!));
+            // The cube before the HUD shows the same pose
+            if (loneCube.style.visibility !== 'hidden') {
+                [back, front, corners].forEach((path, i) => lonePaths[i].setAttribute('d', path.getAttribute('d')!));
             }
 
             frame = requestAnimationFrame(tick);
@@ -856,7 +912,8 @@ function arcPath(r: number, [from, to]: Arc): string {
         return () => {
             const queued = waiting!;
             waiting = null;
-            queued.forEach(([ms, fn]) => later(ms, fn));
+            intro();
+            queued.forEach(([ms, fn]) => later(INTRO + ms, fn));
         };
     }
 
