@@ -140,6 +140,8 @@ function arcPath(r: number, [from, to]: Arc): string {
             <p class="at hud-state" style="--y: 634" data-granted={boot.granted}>{boot.verifying}</p>
         </div>
     </div>
+    <!-- Sound switch, kept between visits -->
+    <button type="button" class="sound" id="boot-sound" aria-pressed="true">SOUND <span>ON</span></button>
     <!-- Exit only: the horizontal crosshair stretched across the screen -->
     <div class="beam" id="boot-beam" aria-hidden="true"><span></span><span></span></div>
 </div>
@@ -255,6 +257,36 @@ function arcPath(r: number, [from, to]: Arc): string {
     .boot:not([data-stage='cred']) .cred,
     .boot[data-stage='standby'] .hud,
     .boot[data-stage='cred'] .hud {
+        visibility: hidden;
+    }
+
+    /* Sound switch in the bottom right corner */
+    .sound {
+        position: absolute;
+        right: calc(56 * var(--u));
+        bottom: calc(44 * var(--u));
+        margin: 0;
+        padding: calc(6 * var(--u)) calc(8 * var(--u));
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: calc(16.9 * var(--u));
+        line-height: 1;
+        color: var(--text-faint);
+        cursor: pointer;
+        transition: color 150ms ease;
+    }
+    .sound span {
+        color: var(--text-muted);
+    }
+    .sound:hover,
+    .sound:focus-visible,
+    .sound:hover span,
+    .sound:focus-visible span {
+        color: var(--signal);
+        outline: none;
+    }
+    .boot[data-stage='out'] .sound {
         visibility: hidden;
     }
 
@@ -461,6 +493,8 @@ function arcPath(r: number, [from, to]: Arc): string {
 </style>
 
 <script>
+    import * as sound from '../scripts/bootSound';
+
     const root = document.getElementById('boot');
     if (root && document.documentElement.classList.contains('booting')) {
         try {
@@ -469,13 +503,28 @@ function arcPath(r: number, [from, to]: Arc): string {
         // The cube starts turning at once; the rest waits in standby until the
         // reader presses LOGIN, or Enter anywhere
         const begin = run(root);
+        sound.prepare();
         const login = document.getElementById('boot-login')!;
         const onLogin = (event: Event) => {
-            if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
+            if (event instanceof KeyboardEvent && (event.key !== 'Enter' || event.target === soundSwitch)) return;
             login.removeEventListener('click', onLogin);
             window.removeEventListener('keydown', onLogin);
+            sound.start();
+            sound.play('login');
             begin();
         };
+        // Sound switch: its state is kept between visits
+        const soundSwitch = document.getElementById('boot-sound')!;
+        const showSound = () => {
+            const on = sound.soundOn();
+            soundSwitch.querySelector('span')!.textContent = on ? 'ON' : 'OFF';
+            soundSwitch.setAttribute('aria-pressed', String(on));
+        };
+        showSound();
+        soundSwitch.addEventListener('click', () => {
+            sound.setSoundOn(!sound.soundOn());
+            showSound();
+        });
         login.addEventListener('click', onLogin);
         window.addEventListener('keydown', onLogin);
     }
@@ -552,7 +601,10 @@ function arcPath(r: number, [from, to]: Arc): string {
         let t = 600;
         for (let i = 0; i < count; i++) {
             t += 160 + Math.random() * 140;
-            later(t, () => dots.append(document.createElement('i')));
+            later(t, () => {
+                dots.append(document.createElement('i'));
+                sound.play('key');
+            });
         }
 
         // ---------- Stage 1 -> 2: submit, collapse, underline becomes the crosshair, HUD boots ----------
@@ -578,7 +630,11 @@ function arcPath(r: number, [from, to]: Arc): string {
             decode(texts[1], 320);
         });
         const bootAt = morphAt + MOVE + SPLIT;
-        later(bootAt, () => bootHud());
+        later(bootAt, () => {
+            bootHud();
+            // The rings' charge-up starts as they appear
+            sound.play('charge');
+        });
         const verifyAt = bootAt + 400;     // VERIFYING is lit; the waiting starts here
 
         // Step 1: the caret stops, the underline flashes, the dots are read one by one
@@ -720,6 +776,8 @@ function arcPath(r: number, [from, to]: Arc): string {
         const grantedAt = verifyAt + 1500;
         later(grantedAt, () => {
             lockRequested = true;
+            // The decoding clip while both lines scramble into WELCOME and ACCESS GRANTED
+            sound.play('decode');
             const [main, state] = [texts[1], texts[2]];
             swapText(main, main.dataset.granted!, DECODE);
             swapText(state, state.dataset.granted!, DECODE);
@@ -727,6 +785,8 @@ function arcPath(r: number, [from, to]: Arc): string {
         later(grantedAt + DECODE, () => {
             root.dataset.stage = 'granted';
             confirmFlash();
+            // The decoding is done: a soft lock-in click
+            sound.play('lock');
         });
 
         // ---------- Exit, after ACCESS GRANTED has shown for 1.2 s ----------
@@ -814,6 +874,7 @@ function arcPath(r: number, [from, to]: Arc): string {
                 later(STRETCH + FLASH, () => {
                     beam.style.visibility = 'hidden';
                     root.dataset.stage = 'out';
+                    sound.stop();
                     root.querySelectorAll<HTMLElement>('.shutter i').forEach((edge) =>
                         edge.animate([{ opacity: 1 }, { opacity: 0 }], { duration: OPEN, easing: 'ease-in' }),
                     );
